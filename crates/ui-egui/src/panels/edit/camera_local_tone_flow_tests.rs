@@ -766,10 +766,10 @@ fn camera_tone_localized_narrow_checkbox_has_one_real_owner_checked_cue_and_tool
             let before = f.document();
             let rect = f.rect(KEY);
             f.frame(vec![Event::PointerMoved(rect.center())]);
-            diag_tooltip_state("sdk-move", &f.ctx, f.hit(KEY), f.texts.iter().any(|text| text.text == crate::i18n::tr(HELP)));
+            diag_tooltip_state("sdk-move", &f.ctx, &f.hit(KEY), f.texts.iter().any(|text| text.text == crate::i18n::tr(HELP)));
             f.tick += 60;
             f.frame(vec![]);
-            diag_tooltip_state("sdk-still", &f.ctx, f.hit(KEY), f.texts.iter().any(|text| text.text == crate::i18n::tr(HELP)));
+            diag_tooltip_state("sdk-still", &f.ctx, &f.hit(KEY), f.texts.iter().any(|text| text.text == crate::i18n::tr(HELP)));
             assert_eq!(f.document(), before, "a tooltip is never an edit");
             // Compare the actual checkbox nodes, not the same-labelled SDK text node.
             // Native and SDK keep the identical existing hover schedule; do not extend the deadline.
@@ -779,10 +779,10 @@ fn camera_tone_localized_narrow_checkbox_has_one_real_owner_checked_cue_and_tool
             let native_before = original_native.state();
             let native_at = original_native.rect(KEY).center();
             original_native.frame(vec![Event::PointerMoved(native_at)]);
-            diag_tooltip_state("native-move", &original_native.ctx, original_native.hit(KEY), original_native.texts.iter().any(|text| text.text == crate::i18n::tr(HELP)));
+            diag_tooltip_state("native-move", &original_native.ctx, &original_native.hit(KEY), original_native.texts.iter().any(|text| text.text == crate::i18n::tr(HELP)));
             original_native.tick += 60;
             original_native.frame(vec![]);
-            diag_tooltip_state("native-still", &original_native.ctx, original_native.hit(KEY), original_native.texts.iter().any(|text| text.text == crate::i18n::tr(HELP)));
+            diag_tooltip_state("native-still", &original_native.ctx, &original_native.hit(KEY), original_native.texts.iter().any(|text| text.text == crate::i18n::tr(HELP)));
             assert_eq!(original_native.state(), native_before, "the original native tooltip is also passive");
             assert_eq!(f.checkbox_description(), crate::i18n::tr(HELP));
             assert_eq!(original_native.checkbox_description(), crate::i18n::tr(HELP));
