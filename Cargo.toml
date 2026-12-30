@@ -10,53 +10,53 @@ rust-version = "1.95"
 repository = "https://github.com/storytold/lightcraft"
 
 [workspace.dependencies]
-craft-cms-profile = { package = "craft-cms", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-plist = { version = "0.1.0", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-pdf-print = { package = "craft-pdf", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", default-features = false, features = ["write-raster"] }
-craft = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", default-features = false, features = ["ui", "window", "keymap", "keymap-egui"] }
-craft-fonts-build = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-docpath = { version = "0.1.0", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
+craft-cms-profile = { package = "craft-cms", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-plist = { version = "0.1.0", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-pdf-print = { package = "craft-pdf", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", default-features = false, features = ["write-raster"] }
+craft = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", default-features = false, features = ["ui", "window", "keymap", "keymap-egui"] }
+craft-fonts-build = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-docpath = { version = "0.1.0", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
 # Locale sorting for names people see (the Folders tree), on ICU4X collation data it embeds
-craft-i18n = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", features = ["collate"] }
+craft-i18n = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", features = ["collate"] }
 # Agents in the open window: the agent settings, the ArtCraft Launcher's switch, the connection file
 # and the CLI's live client, shared by every Craft app. At `craft`'s rev, so they are its crates.
-craft-control = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", features = ["agents"] }
+craft-control = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", features = ["agents"] }
 # The challenge sign-in to the window's agent server (`craft_automation::security`; no egui without `ui`).
-craft-automation = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
+craft-automation = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
 # Canon CRW decoder shared with the other Craft apps
-craft-crw = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-cms = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-color-transform = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-color = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-develop = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-develop-model = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
+craft-crw = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-cms = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-color-transform = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-color = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-develop = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-develop-model = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
 # LightCraft's plane geometry, now published as craft-crop-geom (craft-libs ed6d62def8); kept under its old name.
-craft-geom = { package = "craft-crop-geom", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-mime = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", version = "0.1.0" }
-craft-nightly = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-gif = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", features = ["frames"] }
-craft-jxl = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", default-features = false, features = ["decode", "encode"] }
+craft-geom = { package = "craft-crop-geom", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-mime = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", version = "0.1.0" }
+craft-nightly = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-gif = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", features = ["frames"] }
+craft-jxl = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", default-features = false, features = ["decode", "encode"] }
 jixel = "=0.5.17"
 # Photo metadata: EXIF, IPTC-IIM, XMP packets and GPX track logs (craft-libs#949)
-craft-metadata = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-jpeg = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-image-codecs = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-sniff = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-media = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", default-features = false, features = ["isobmff", "matroska"] }
-craft-video = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", features = ["av1", "av1-large-encode", "threads"] }
-craft-xml = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
+craft-metadata = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-jpeg = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-image-codecs = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-sniff = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-media = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", default-features = false, features = ["isobmff", "matroska"] }
+craft-video = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", features = ["av1", "av1-large-encode", "threads"] }
+craft-xml = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
 # craft-update: app-specific pretend versions apply to startup and manual checks.
-craft-update = { git = "https://github.com/mocenigo/craft-libs-mine.git", version = "=0.1.0", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", features = ["ui"] }
+craft-update = { git = "https://github.com/mocenigo/craft-libs-mine.git", version = "=0.1.0", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", features = ["ui"] }
 # HDR gain maps: ISO 21496-1 and hdrgm metadata, compute and apply (moved from crates/codecs; craft-libs#904).
-craft-gainmap = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
+craft-gainmap = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
 # PSD/PSB: the header, colour mode data and image resources (craft-libs#885).
-craft-psd = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-sqlite = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
+craft-psd = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-sqlite = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
 # File-name templates (rename, import and export naming), moved out of crates/engine (photocraft#21758).
-craft-naming = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-zip = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
+craft-naming = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-zip = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
 # The multi-viewport frame rig (`craft_ui_test_kit::windows::Windows`) for the per-viewport input-routing tests.
-craft-ui-test-kit = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
+craft-ui-test-kit = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
 jpeg-encoder = { version = "0.7", default-features = false, features = ["std"] }
 # internal
 lightcraft-denoise-core = { path = "crates/denoise-core" }
@@ -69,8 +69,8 @@ lightcraft-wincolor = { path = "crates/wincolor" }
 lightcraft-color = { path = "crates/color" }
 lightcraft-raster = { path = "crates/raster" }
 # TIFF/IFD: the shared reader and writer (moved from crates/tiff; craft-libs#783).
-craft-tiff = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
-craft-raw = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326" }
+craft-tiff = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
+craft-raw = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898" }
 lightcraft-raw = { path = "crates/raw" }
 lightcraft-codecs = { path = "crates/codecs" }
 lightcraft-meta = { path = "crates/meta" }
@@ -90,7 +90,7 @@ lightcraft-mcp = { path = "crates/mcp" }
 lightcraft-fetch = { path = "crates/fetch" }
 lightcraft-immich = { path = "crates/immich" }
 # HEIC/HEIF: the shared decoder (moved from crates/heif; craft-libs#784).
-craft-heif = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", default-features = false }
+craft-heif = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", default-features = false }
 lightcraft-segment = { path = "crates/segment" }
 lightcraft-geocode = { path = "crates/geocode" }
 lightcraft-slideshow = { path = "crates/slideshow" }
@@ -315,19 +315,19 @@ miniz_oxide = { opt-level = 3 }
 # craft-libs vendors a patched linesweeper 0.5.0 (try_contours, compute_positions_where) that
 # craft-pathops needs; its root [patch.crates-io] path override does not apply when craft-libs
 # is a git dependency, so patch it here to the same fork rev the craft-* deps pin.
-linesweeper = { git = "https://github.com/mocenigo/craft-libs-mine", rev = "df3d49c19df57b46158c1e023a9b8556a78ac326", version = "=0.5.0" }
-ecolor = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-emath = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-epaint = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-egui = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-egui_extras = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-eframe = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "183ea9469adbada46d6908fd7e23e4e3fed1d01a" }
-winit = { git = "https://github.com/storytold/winit.git", rev = "01953048495a77651eb2945abed257566fd41316" }
+linesweeper = { git = "https://github.com/mocenigo/craft-libs-mine", rev = "434c239ac81e9d508569099b3cb53a3d931b6898", version = "=0.5.0" }
+ecolor = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+emath = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+epaint = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+epaint_default_fonts = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+egui = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+egui-winit = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+egui-wgpu = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+egui_glow = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+egui_extras = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+egui_kittest = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+egui_system_font_provider = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+eframe = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+egui_demo_lib = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+egui_inspection = { git = "https://github.com/mocenigo/egui-mine.git", rev = "809dd66c2b583fa274f6a26c0e5777d286ac86a1" }
+winit = { git = "https://github.com/mocenigo/winit-mine.git", rev = "ddb344d0cfdce7bb0e9c2a521e46efd0518be707" }
