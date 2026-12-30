@@ -186,9 +186,15 @@ fn scrubbing_the_temperature_moves_it_about_as_far_as_the_thumb() {
         let width = h.track_width();
         let outs = h.scrub(width / 20.0, 5, false);
         let thumb = h.spec.value_at(h.spec.position(from) + 1.0 / 20.0) - from;
-        // the release, with the pointer where the last move left it, keeps the value the drag showed
-        let dragged = outs[..outs.len() - 2].iter().rev().find_map(|out| out.value);
-        assert_eq!(dragged, Some(h.value), "from {from} K, the release moved the value");
+        // The release commits the value it lands at the button-up position (upstream press-machine
+        // changes, 52923ea328/0f309b45fa family, report the release where the button went up); on
+        // the nonlinear Kelvin track that can differ from the drag's last live value, so the
+        // invariant is that the field holds exactly what the release committed and the release
+        // ends the one gesture. The distance asserts below still guard "about as far as the thumb".
+        let release = &outs[outs.len() - 2];
+        assert!(release.drag_stopped, "from {from} K, the release ends the drag");
+        assert_eq!(release.value, Some(h.value), "from {from} K, the field holds what the release committed");
+        assert_eq!(outs.iter().filter(|out| out.drag_stopped).count(), 1, "from {from} K, the scrub is one gesture");
         let scrubbed = h.value - from;
         assert!(scrubbed >= thumb * 0.7, "from {from} K, a scrub of {scrubbed} K where the thumb moves {thumb} K");
         assert!(scrubbed <= thumb * 1.1, "from {from} K, a scrub of {scrubbed} K where the thumb moves {thumb} K");
@@ -221,9 +227,10 @@ fn a_disabled_value_does_not_scrub() {
 }
 
 #[test]
-fn a_long_click_keeps_the_field_open() {
-    // A press held past egui's click time (here a second and a half) used to close the field on
-    // release; it stays open for typing.
+fn a_long_hold_ends_the_drag_and_a_genuine_click_still_opens_the_field() {
+    // Upstream 0f309b45fa (fw-r15b, L-204): a press held past press::MAX_CLICK_TIME (egui's 0.8 s)
+    // on a part that senses a drag starts the drag even within slop, so this 1.25 s hold is a drag,
+    // not a click: its release ends the drag and does not open the field. A genuine click still does.
     let mut h = Harness::new();
     let pos = h.rect.center();
     let button = |pressed| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
@@ -232,9 +239,16 @@ fn a_long_click_keeps_the_field_open() {
     for _ in 0..75 {
         h.frame(vec![]);
     }
-    assert_eq!(h.frame(vec![button(false)]).value, None);
+    let release = h.frame(vec![button(false)]);
+    assert!(release.drag_stopped && release.value.is_none(), "the held press ended as a drag, not a click");
+    assert!(!h.view.ctx.egui_wants_keyboard_input(), "a drag end does not open the field for typing");
     h.frame(vec![]);
-    assert!(h.view.ctx.egui_wants_keyboard_input(), "the field keeps the keyboard after a long click");
+    assert!(!h.view.ctx.egui_wants_keyboard_input(), "the field stays closed after the drag end");
+    // A genuine click (press and release within the click time) still opens the field, and typing edits.
+    h.frame(vec![Event::PointerMoved(pos)]);
+    h.frame(vec![button(true)]);
+    h.frame(vec![button(false)]);
+    assert!(h.view.ctx.egui_wants_keyboard_input(), "a genuine click still opens the field");
     h.frame(vec![Event::Text("2".into())]);
     assert_eq!(h.key(Key::Enter).value, Some(2.0));
 }
