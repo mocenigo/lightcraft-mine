@@ -2734,6 +2734,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-ui-test-kit"
+version = "0.1.0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+dependencies = [
+ "craft-behavior",
+ "craft-host",
+ "craft-ui-contract",
+ "egui",
+]
+
+[[package]]
 name = "craft-ui-widgets"
 version = "0.1.0"
 source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
@@ -6418,6 +6429,7 @@ version = "0.24.0"
 dependencies = [
  "craft",
  "craft-fonts-build",
+ "craft-ui-test-kit",
  "craft-update",
  "egui",
  "egui_extras",
