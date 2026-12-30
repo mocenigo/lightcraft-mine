@@ -78,7 +78,11 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
     let popup_was_open =
         egui::Popup::is_any_open(ctx) || craft::ui::runtime::overlay::family(ctx, egui::Id::unique("lightcraft.keyword-set")).len() > 1;
     let mut output = None;
+    // Whether the dialog shows in an OS window of its own this pass, read in the scope it shows in; the
+    // title-bar handle below follows it, as every dialog's does.
+    let mut own_window = false;
     egui::Area::new(egui::Id::unique("keyword-set-host")).fixed_pos(ctx.content_rect().min).show(ctx, |ui| {
+        own_window = super::opens_own_window(ui);
         let key = egui::Id::unique("keyword-set-inspect");
         let (_, record) = craft::ui::runtime::inspect::record(ui, key, |ui| {
             Stack::new().theme(ThemeScope::new().mode(mode)).show(ui, |ui, _| {
@@ -141,7 +145,10 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
     let Some(output) = output else { return };
     crate::widgets::register_response("dialog:window", output.response.rect, &output.response);
     ctx.memory_mut(|memory| memory.set_modal_layer(output.response.layer_id));
-    if !popup_was_open && let Some(band) = title_bar {
+    if !own_window
+        && !popup_was_open
+        && let Some(band) = title_bar
+    {
         super::title_bar_handle(ctx, band, output.response.rect);
     }
     if let Dialog::KeywordSet { name, slots, as_new, .. } = &mut dialog {

@@ -5,8 +5,7 @@
 //! the Library, Tools, Presets and photo bodies, including detail rendering and filmstrip.
 
 use craft::ui::contract::Bind;
-use craft::ui::dialog::DialogWindows;
-use craft::ui::runtime::env::{RootEnv, Scale, WindowKey};
+use craft::ui::runtime::env::{DialogWindows, RootEnv, Scale, WindowKey};
 use craft::ui::runtime::frame::{FrameInput, set_input};
 use craft::ui::shell::{AppShell, ScreenMode, Slot};
 use std::sync::{Arc, LazyLock};

@@ -96,7 +96,7 @@ pub(super) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
         return;
     }
     crate::widgets::register_response("dialog:window", output.response.rect, &output.response);
-    if !super::opens_own_window(&ctx)
+    if !super::opens_own_window(root)
         && !popup_was_open
         && let Some(band) = title_bar
     {

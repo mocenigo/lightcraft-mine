@@ -532,7 +532,7 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
     // Every dialog below mounts in an OS window of its own where the host opens windows; this says whether
     // that window will actually open this pass, so the in-layer presentation assumptions (the dim, the
     // title-bar handle) follow the mount the framework will take, including its fallback.
-    let own_window = opens_own_window(&ctx);
+    let own_window = opens_own_window(host);
     let top = (screen.height() * 0.08).clamp(DIALOG_SCREEN_MARGIN, 96.0);
     // Every dialog fits the window (#781): the framework scrolls a body that doesn't. Settings is never taller than
     // `body_max`, so its tab bar stays put and its pages scroll by themselves.
@@ -931,11 +931,13 @@ pub(crate) fn native_window_spec() -> craft::ui::runtime::windows::WindowSpec {
 }
 
 /// Whether a dialog mounted this pass shows in an OS window of its own rather than its fallback layer:
-/// the host opens windows (not headless, where egui embeds viewports, and not web) and the running
-/// window is neither full screen nor, on Wayland, maximized. The framework's mount decision repeats
-/// this check, so the in-layer presentation assumptions above (the dim, the title-bar handle) follow it.
-fn opens_own_window(ctx: &egui::Context) -> bool {
-    craft::ui::runtime::windows::WindowHost::of(ctx).opens_windows()
+/// the host opens windows (not headless, where egui embeds viewports, and not web), the running window
+/// is neither full screen nor, on Wayland, maximized, and the per-OS dialog window policy allows it.
+/// Read with the env of the scope the dialog shows in, so it reads the same rule the framework's mount
+/// decision reads (the shared `dialog_windows_open` predicate) and the in-layer presentation assumptions
+/// above (the dim, the title-bar handle) cannot disagree with it.
+fn opens_own_window(ui: &egui::Ui) -> bool {
+    craft::ui::runtime::windows::WindowHost::of(ui.ctx()).opens_dialog_windows(&craft::ui::runtime::env::Env::of(ui))
 }
 
 /// The band of the top bar that doubles as the window's title bar, as drawn last frame: `None`

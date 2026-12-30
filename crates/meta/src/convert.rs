@@ -112,6 +112,8 @@ pub(crate) fn to_craft(m: &Metadata) -> craft_metadata::Metadata {
         copyright_marked: m.copyright_marked,
         usage_terms: m.usage_terms.clone(),
         copyright_url: m.copyright_url.clone(),
+        // The app's Metadata does not model the credit line yet.
+        credit: None,
         title: m.title.clone(),
         caption: m.caption.clone(),
         alt_text: m.alt_text.clone(),
