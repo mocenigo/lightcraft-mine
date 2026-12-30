@@ -565,19 +565,22 @@ fn keyboard_flags(editing: bool) {
     f.tab_to("check:keywordIncludeOnExport");
     let old = f.flag("check:keywordIncludeOnExport");
     f.key(Key::Space);
-    assert_ne!(f.flag("check:keywordIncludeOnExport"), old);
+    assert_ne!(f.flag("check:keywordIncludeOnExport"), old, "one physical Space activation of the focused checkbox");
     assert!(f.app.ui.dialog.is_some());
     f.key(Key::Enter);
-    assert_eq!(f.flag("check:keywordIncludeOnExport"), old, "one genuine focused-checkbox Enter activation");
-    assert!(f.app.ui.dialog.is_some(), "checkbox Enter must not reach parent confirmation");
-    assert_eq!(f.state(), before);
+    // Upstream 64da601b54: Enter reaches the dialog default instead of toggling the focused
+    // checkbox. This dialog confirms from its text field (frame.rs return_confirms is false for
+    // it), so Enter from a checkbox neither toggles the choice nor confirms the dialog.
+    assert_eq!(f.flag("check:keywordIncludeOnExport"), !old, "Enter leaves the focused checkbox's choice untouched");
+    assert!(f.app.ui.dialog.is_some(), "Enter from a checkbox must not confirm a field dialog");
+    assert_eq!(f.state(), before, "no command ran: the draft is untouched");
 }
 #[test]
-fn keyword_tag_options_create_natural_keyboard_space_and_enter_toggle_the_actual_choice_without_parent_confirm() {
+fn keyword_tag_options_create_natural_keyboard_space_toggles_the_choice_and_enter_reaches_the_default_without_confirming() {
     keyboard_flags(false);
 }
 #[test]
-fn keyword_tag_options_edit_natural_keyboard_space_and_enter_toggle_the_actual_choice_without_parent_confirm() {
+fn keyword_tag_options_edit_natural_keyboard_space_toggles_the_choice_and_enter_reaches_the_default_without_confirming() {
     keyboard_flags(true);
 }
 fn blocked(editing: bool) {

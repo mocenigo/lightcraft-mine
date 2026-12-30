@@ -2439,7 +2439,8 @@ mod tests {
     }
 
     /// `ui.dock` operations parse as before: zones by name, `before` only with a tab or center
-    /// move, and a missing panel or malformed params refused without a change.
+    /// move, and a missing panel or malformed params refused without a change. A zero-size float
+    /// rect is a valid place (upstream 4e12a82e49).
     #[test]
     fn ui_dock_operations_parse_and_refuse_bad_params() {
         let mut workspace = default_workspace();
@@ -2451,7 +2452,6 @@ mod tests {
             json!({"operation":"move","panel":"library","target":"tools","zone":"left","before":"tools"}),
             json!({"operation":"resizeStack","panel":"tools"}),
             json!({"operation":"nothing","panel":"tools"}),
-            json!({"operation":"float","panel":"tools","rect":[0,0,0,100]}),
         ] {
             assert!(run(&mut workspace, &params).is_err(), "{params}");
             assert_eq!(workspace, before, "{params}");
@@ -2459,5 +2459,11 @@ mod tests {
         run(&mut workspace, &json!({"operation":"float","panel":"tools","rect":[20,30,300,400]})).unwrap();
         let window = workspace.layout().floating.iter().find(|window| window.contains(&Panel::Tools)).unwrap();
         assert_eq!(window.rect, rect4([20.0, 30.0, 300.0, 400.0]));
+        // A zero-size rect is a place, not a refusal (upstream 4e12a82e49: "a floating rect with no
+        // size is a place"; the dock model takes a zero, not an inverted, size).
+        let mut zero = default_workspace();
+        run(&mut zero, &json!({"operation":"float","panel":"tools","rect":[0,0,0,100]})).unwrap();
+        let window = zero.layout().floating.iter().find(|window| window.contains(&Panel::Tools)).unwrap();
+        assert_eq!(window.rect, rect4([0.0, 0.0, 0.0, 100.0]), "the zero-size place is kept as given");
     }
 }

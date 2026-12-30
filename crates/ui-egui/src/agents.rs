@@ -146,11 +146,22 @@ mod tests {
     }
 
     fn start_link(agents: &mut Agents, ctx: &egui::Context) -> u16 {
-        let status = sync_link_start(agents, |agents| {
-            assert!(agents.sync(ctx).is_empty());
-            agents.status()
-        });
-        status.port.unwrap_or_else(|| panic!("listening while the switch allows: {status:?}"))
+        // The link starts off the UI thread (upstream eb2ac66749): the port appears when the
+        // start job finishes and a later sync collects it, so wait for it with a bound instead of
+        // assuming the first sync has it.
+        let deadline = Instant::now() + Duration::from_secs(15);
+        loop {
+            let status = sync_link_start(agents, |agents| {
+                assert!(agents.sync(ctx).is_empty());
+                agents.status()
+            });
+            if let Some(port) = status.port {
+                return port;
+            }
+            assert!(status.problem.is_none(), "link failed to start: {status:?}");
+            assert!(Instant::now() < deadline, "link never got a port: {status:?}");
+            std::thread::sleep(Duration::from_millis(10));
+        }
     }
 
     fn sync_link_start(agents: &mut Agents, mut sync: impl FnMut(&mut Agents) -> AgentLinkStatus) -> AgentLinkStatus {

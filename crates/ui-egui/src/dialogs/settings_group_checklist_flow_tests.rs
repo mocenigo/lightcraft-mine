@@ -263,9 +263,11 @@ fn settings_groups_preset_confirm_keeps_native_default_name_identity_content_and
     assert_eq!(f.state()["undo"], before["undo"]);
     assert_eq!(f.state()["redo"], before["redo"]);
 }
-fn keyboard(command: &str, tag: &str) {
+fn keyboard(command: &str, tag: &str, enter_confirms: Option<&str>) {
     let mut f = Checklist::new();
     let before = f.state();
+    // Phase 1: Tab navigation, the Space draft toggle and Escape cancel are unchanged by the
+    // upstream Enter contract (64da601b54).
     f.open(command);
     let original = f.groups();
     f.tab_to(&format!("{tag}:light"));
@@ -279,14 +281,6 @@ fn keyboard(command: &str, tag: &str) {
     }
     assert_eq!(f.groups(), toggled, "one physical Space activation");
     assert!(f.focused(&format!("{tag}:light")));
-    f.key(Key::Enter);
-    if toggled.iter().any(|g| g == "light") {
-        toggled.retain(|g| g != "light");
-    } else {
-        toggled.push("light".into());
-    }
-    assert_eq!(f.groups(), toggled, "Enter belongs to the focused checkbox, not parent confirmation");
-    assert_eq!(f.state(), before);
     f.key_with(Key::Tab, Modifiers { shift: true, ..Modifiers::NONE });
     assert!(!f.focused(&format!("{tag}:light")), "Shift+Tab leaves the checkbox");
     f.key(Key::Tab);
@@ -294,18 +288,46 @@ fn keyboard(command: &str, tag: &str) {
     f.key(Key::Escape);
     assert!(f.app.ui.dialog.is_none());
     assert_eq!(f.state(), before);
+    // Phase 2: Enter reaches the dialog default (upstream 64da601b54) instead of toggling the
+    // focused checkbox; what the default does follows the app's own policy (frame.rs return_confirms).
+    f.open(command);
+    f.tab_to(&format!("{tag}:light"));
+    f.key(Key::Space);
+    assert_eq!(f.groups(), toggled, "one physical Space activation");
+    f.key(Key::Enter);
+    match enter_confirms {
+        // Copy/paste: Return presses OK (frame.rs:124-126 return_confirms), so the default
+        // confirms with the drafted groups.
+        Some(native) => {
+            let mut expected = Checklist::new();
+            expected.app.run(native, json!({ "groups": toggled })).unwrap();
+            assert!(f.app.ui.dialog.is_none(), "Enter reaches the dialog default: OK confirms with the draft");
+            assert_eq!(f.state(), expected.state(), "Enter confirms the exact native command with the drafted groups");
+            assert_ne!(f.state(), before, "Enter confirms a real command, not a no-op");
+        }
+        // Preset: a field dialog confirms from its field (return_confirms false), so Enter from a
+        // checkbox neither toggles the choice nor confirms the dialog.
+        None => {
+            assert!(f.app.ui.dialog.is_some(), "Enter from a checkbox must not confirm a field dialog");
+            assert_eq!(f.groups(), toggled, "Enter leaves the focused checkbox's choice untouched");
+            assert_eq!(f.state(), before, "no command ran: the draft is untouched");
+            f.key(Key::Escape);
+            assert!(f.app.ui.dialog.is_none());
+            assert_eq!(f.state(), before);
+        }
+    }
 }
 #[test]
-fn settings_groups_copy_natural_tab_space_enter_shift_tab_and_escape_are_draft_only() {
-    keyboard("dialog.copySettings", "copyGroup");
+fn settings_groups_copy_natural_tab_space_shift_tab_and_escape_are_draft_only_and_enter_confirms_the_default() {
+    keyboard("dialog.copySettings", "copyGroup", Some("develop.copy"));
 }
 #[test]
-fn settings_groups_paste_natural_tab_space_enter_shift_tab_and_escape_are_draft_only() {
-    keyboard("dialog.pasteSettings", "pasteGroup");
+fn settings_groups_paste_natural_tab_space_shift_tab_and_escape_are_draft_only_and_enter_confirms_the_default() {
+    keyboard("dialog.pasteSettings", "pasteGroup", Some("develop.paste"));
 }
 #[test]
 fn settings_groups_preset_natural_tab_space_enter_shift_tab_and_escape_are_draft_only() {
-    keyboard("dialog.createPreset", "presetInclude");
+    keyboard("dialog.createPreset", "presetInclude", None);
 }
 fn blocked(command: &str, tag: &str) {
     let mut f = Checklist::new();
