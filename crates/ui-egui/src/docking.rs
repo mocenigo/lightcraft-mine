@@ -1658,6 +1658,15 @@ impl DockPanels<Panel> for Content<'_> {
             .and_then(|dock| dock.workspace.layout().floating.iter().find(|window| window.contains(panel)).map(|window| window.id));
         ui.ctx().data_mut(|data| data.insert_temp(own_window_key(), own));
         let app = &mut *self.app;
+        // A panel drawing in a floating window's own OS window records which layout window id
+        // that viewport is, so the control channel can route input there (`window: "float:<id>"`).
+        // A float showing in the main window draws in the root pass and records nothing.
+        if let Some(window) = own {
+            let viewport = craft::ui::runtime::windows::WindowHost::of(ui.ctx()).current();
+            if viewport != egui::ViewportId::ROOT {
+                app.float_viewports.insert(window, viewport);
+            }
+        }
         match panel {
             // The photo view's group is the host's (`group_view`).
             Panel::Canvas => {}

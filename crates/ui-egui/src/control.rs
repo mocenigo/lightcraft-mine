@@ -18,12 +18,12 @@
 //! - `ui.pointer {events: [{kind: down|drag|up, x, y}], space: "image"}`: gestures in normalized
 //!   image coordinates (brush strokes, crop handles…) — mapped to screen and injected as real input
 //! - `ui.key {key, shift?, alt?, cmd?}` / `ui.text {text}` / `ui.scroll {dx, dy, source?, unit?, phase?}`
-//! - `window` on those input methods: `"root"` (the default, the main window) or `"dialog"` (the
-//!   open dialog's own OS window). Input routed to another window goes through the framework's
-//!   per-viewport injection lane and is delivered on that window's own passes, in that window's
-//!   points; the reply comes once that window consumed it. Only the raw-input methods are routed
-//!   so far — widget-id gestures wait for per-viewport widget geometry, and `ui.pointer`,
-//!   `ui.clipboard`, `ui.zoom` are refused for a non-root `window` with a reason.
+//! - `window` on those input methods: `"root"` (the default, the main window), `"dialog"` (the
+//!   open dialog's own OS window) or `"float:<id>"` (a floating dock window's own OS window).
+//!   Input routed to another window goes through the framework's per-viewport injection lane and
+//!   is delivered on that window's own passes, in that window's points, with widget ids resolved
+//!   against that window's own registrations; the reply comes once that window consumed it.
+//!   `ui.pointer`, `ui.clipboard` and `ui.zoom` are refused for a non-root `window` with a reason.
 //! - `ui.set {view?, panel?, filmstrip?, leftPanel?, zoom?, …}` / `ui.dialog.confirm|cancel`
 //! - `ui.screenshot {path?, headless?}` (headless: CPU-rendered, no compositor needed), `ui.resize {width, height}`, `ui.render {id?, size?, path?}`, `app.quit`
 
@@ -394,6 +394,36 @@ pub(crate) fn widget_rect(app: &LightcraftApp, id: &str) -> Option<egui::Rect> {
 /// registration wins, as [`widget_rect`] does).
 pub(crate) fn widget_hit(app: &LightcraftApp, id: &str) -> Option<crate::widgets::WidgetHit> {
     app.widget_hits.iter().rev().find(|(w, _)| w == id).map(|(_, hit)| *hit)
+}
+
+/// The rectangle registered for automation id `id` in `viewport`'s latest completed frame. ROOT
+/// reads the main window's registry, as [`widget_rect`] does; another window reads its own
+/// registrations, in that window's points.
+pub(crate) fn widget_rect_in(app: &LightcraftApp, id: &str, viewport: egui::ViewportId) -> Option<egui::Rect> {
+    if viewport == egui::ViewportId::ROOT {
+        return widget_rect(app, id);
+    }
+    app.window_widgets.get(&viewport)?.0.iter().rev().find(|(w, _)| w == id).map(|(_, r)| *r)
+}
+
+/// The egui widget that owns automation id `id` in `viewport`'s latest completed frame, as
+/// [`widget_rect_in`] does for the rectangle.
+pub(crate) fn widget_hit_in(app: &LightcraftApp, id: &str, viewport: egui::ViewportId) -> Option<crate::widgets::WidgetHit> {
+    if viewport == egui::ViewportId::ROOT {
+        return widget_hit(app, id);
+    }
+    app.window_widgets.get(&viewport)?.1.iter().rev().find(|(w, _)| w == id).map(|(_, hit)| *hit)
+}
+
+/// Whether the registered automation rectangle still owns the pointer hit at `at` in `viewport`.
+/// ROOT delegates to [`widget_target_visible`]; another window's hit is checked against its own
+/// recorded clipped interaction rect only — the topmost-layer recheck reads the running pass's
+/// layer stack and cannot run for another window from here.
+pub(crate) fn widget_target_visible_in(ctx: &egui::Context, hit: Option<crate::widgets::WidgetHit>, at: egui::Pos2, viewport: egui::ViewportId) -> bool {
+    if viewport == egui::ViewportId::ROOT {
+        return widget_target_visible(ctx, hit, at);
+    }
+    hit.is_some_and(|hit| hit.interact_rect.is_finite() && hit.interact_rect.contains(at))
 }
 
 /// The part of the registered rect `rect` that egui's clipped interaction area of its widget still shows, in
@@ -1228,9 +1258,10 @@ pub(crate) enum PasteDispatch {
 /// The viewport a control request's `window` param names: `"root"` (also when the param is
 /// absent) is the main window; `"dialog"` is the open dialog's own OS window, resolved from the
 /// container id the app mounts the dialog with ([`crate::dialogs::dialog_id`]) and checked open
-/// this pass. Any other value, a `"dialog"` with no dialog open, or a dialog showing on its
-/// layer in the main window (a headless or web host, a full-screen main window, or the per-OS
-/// window policy) is refused with a reason.
+/// this pass; `"float:<id>"` is a floating dock window's own OS window, resolved from the viewport
+/// recorded while its panels drew in it and checked open this pass. Any other value, a `"dialog"`
+/// with no dialog open, or a window showing on its layer in the main window (a headless or web
+/// host, a full-screen main window, or the per-OS window policy) is refused with a reason.
 fn target_viewport(app: &LightcraftApp, ctx: &egui::Context, method: &str, p: &Value) -> Result<egui::ViewportId, String> {
     let host = craft::ui::runtime::windows::WindowHost::of(ctx);
     match p.get("window").and_then(Value::as_str) {
@@ -1247,20 +1278,32 @@ fn target_viewport(app: &LightcraftApp, ctx: &egui::Context, method: &str, p: &V
                 )),
             }
         }
-        Some(other) => Err(format!("{method}: `window`: unknown window {other:?}; accepted values are \"root\" and \"dialog\"")),
+        Some(value) if value.starts_with("float:") => {
+            let Some(id) = value["float:".len()..].parse::<u64>().ok() else {
+                return Err(format!("{method}: `window`: \"float:<id>\" needs the floating window's number, not {value:?}"));
+            };
+            let Some(viewport) = app.float_viewports.get(&id).copied() else {
+                return Err(format!("{method}: `window`: no floating window {id} draws in its own window this pass"));
+            };
+            if !host.is_open(viewport) {
+                return Err(format!("{method}: `window`: floating window {id}'s window is not open this pass"));
+            }
+            Ok(viewport)
+        }
+        Some(other) => Err(format!("{method}: `window`: unknown window {other:?}; accepted values are \"root\", \"dialog\" and \"float:<id>\"")),
     }
 }
 
 /// Inject a control request's input into another window's own lane, through the framework's
 /// per-viewport injection (the `inject_*` methods of
 /// `craft::ui::runtime::windows::WindowHost`), which delivers
-/// each queued step on a pass of that window. Only the raw-input methods are routed so far:
-/// widget-id gestures wait for per-viewport widget geometry, and `ui.pointer`, `ui.clipboard` and
+/// each queued step on a pass of that window. Widget-id gestures resolve their geometry against
+/// that window's own registrations ([`widget_rect_in`]); `ui.pointer`, `ui.clipboard` and
 /// `ui.zoom` are refused with a reason rather than silently delivered to the main window.
 /// Coordinates are in the target window's points. The reply is answered by
 /// [`LightcraftApp::reply_injected_gestures`](crate::LightcraftApp::reply_injected_gestures) once
 /// the target window's pass consumed the steps.
-fn inject_into_window(ctx: &egui::Context, method: &str, p: &Value, viewport: egui::ViewportId) -> Result<GestureOutcome, String> {
+fn inject_into_window(app: &LightcraftApp, ctx: &egui::Context, method: &str, p: &Value, viewport: egui::ViewportId) -> Result<GestureOutcome, String> {
     let host = craft::ui::runtime::windows::WindowHost::of(ctx);
     let s = |k: &str| p.get(k).and_then(Value::as_str);
     let f = |k: &str| p.get(k).and_then(Value::as_f64);
@@ -1352,6 +1395,60 @@ fn inject_into_window(ctx: &egui::Context, method: &str, p: &Value, viewport: eg
             host.inject_text(viewport, text);
             done()
         }
+        "ui.clickWidget" | "ui.dragWidget" | "ui.hoverWidget" => {
+            let Some(id) = s("id") else { return Err("missing `id`".into()) };
+            let Some(r) = widget_rect_in(app, id, viewport) else {
+                return Err(format!("no widget `{id}` in that window"));
+            };
+            let m = mods();
+            let (fx, fy) = (f("fx").unwrap_or(0.5), f("fy").unwrap_or(0.5));
+            let mut at = egui::pos2(r.left() + r.width() * fx as f32, r.top() + r.height() * fy as f32);
+            // As the main-window path aims: with no explicit fx/fy, aim at the middle of the part
+            // the widget's own recorded clipped interaction rect still shows in that window.
+            let hit = widget_hit_in(app, id, viewport);
+            if f("fx").is_none()
+                && f("fy").is_none()
+                && let Some(hit) = hit
+            {
+                let seen = r.intersect(hit.interact_rect);
+                if seen.is_finite() && seen.is_positive() && !seen.contains(at) {
+                    at = seen.center();
+                }
+            }
+            if !fx.is_finite() || !fy.is_finite() || !at.is_finite() {
+                return Err(format!("{method}: fx and fy must resolve to a finite point"));
+            }
+            // The point must still lie in the widget's own recorded clipped interaction rect,
+            // read in that window's pass. The per-step delivery rechecks the main-window path
+            // runs against its synthetic queue cannot run for another window's lane.
+            if !widget_target_visible_in(ctx, hit, at, viewport) {
+                return Err(format!("{method}: widget `{id}` has no visible interaction area at the requested point in that window"));
+            }
+            match method {
+                "ui.hoverWidget" => host.inject_move(viewport, at, m, 0.0),
+                "ui.clickWidget" => {
+                    let count = p.get("count").and_then(Value::as_u64).unwrap_or(1).min(MAX_CLICKS) as u32;
+                    host.inject_click(viewport, at, button(), count, m, false);
+                }
+                _ => {
+                    // ui.dragWidget, as the main-window path drags: the primary button from the
+                    // widget's point to toX/toY or dx/dy, one move per pass.
+                    let to = egui::pos2(
+                        f("toX").map(|v| v as f32).unwrap_or(at.x + f("dx").unwrap_or(0.0) as f32),
+                        f("toY").map(|v| v as f32).unwrap_or(at.y + f("dy").unwrap_or(0.0) as f32),
+                    );
+                    let steps = p.get("steps").and_then(Value::as_u64).unwrap_or(10).min(MAX_DRAG_STEPS).max(1);
+                    host.inject_click(viewport, at, craft::behavior::PointerButton::Primary, 1, m, true);
+                    for i in 1..=steps {
+                        let t = i as f32 / steps as f32;
+                        host.inject_move(viewport, at + (to - at) * t, m, 0.0);
+                    }
+                    host.inject_release(viewport, Some(to), craft::ui::runtime::windows::Released::Button(craft::behavior::PointerButton::Primary));
+                }
+            }
+            ctx.request_repaint();
+            Ok(GestureOutcome { result: json!({"rect": rect_json(r)}), target: None, viewport })
+        }
         _ => Err(format!("{method}: `window`: input into another window is not supported for this method yet")),
     }
 }
@@ -1381,7 +1478,7 @@ pub(crate) fn gesture_events_at(
     // raw_input_hook never runs for them — instead of onto the main window's synthetic queue.
     let viewport = target_viewport(app, ctx, method, p)?;
     if viewport != egui::ViewportId::ROOT {
-        return inject_into_window(ctx, method, p, viewport);
+        return inject_into_window(app, ctx, method, p, viewport);
     }
     let s = |k: &str| p.get(k).and_then(Value::as_str);
     let f = |k: &str| p.get(k).and_then(Value::as_f64);

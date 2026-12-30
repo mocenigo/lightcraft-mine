@@ -21,6 +21,8 @@ impl GestureFacts {
 pub(super) struct Snapshot {
     pub widgets: Vec<(String, egui::Rect)>,
     pub hits: Vec<(String, WidgetHit)>,
+    /// The other windows' registrations of this pass, by viewport, in their own points.
+    pub window_widgets: crate::widgets::WindowWidgets,
     pub image: Option<egui::Rect>,
     pub ui_time: f64,
     pub hidden: bool,

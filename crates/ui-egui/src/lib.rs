@@ -424,6 +424,15 @@ pub struct LightcraftApp {
     /// Registry collected by the pass being laid out, published only if that pass completes.
     next_widgets: Vec<(String, egui::Rect)>,
     next_widget_hits: Vec<(String, widgets::WidgetHit)>,
+    /// The other windows' registrations from the last completed, nondiscarded frame, by viewport:
+    /// each window's widget rects and hit owners in its own points.
+    pub window_widgets: widgets::WindowWidgets,
+    /// The other windows' registrations collected by the pass being laid out, published only if
+    /// that pass completes.
+    next_window_widgets: widgets::WindowWidgets,
+    /// The floating dock windows' own OS viewports by layout window id, recorded while their
+    /// panels draw in them, so the control channel can route input there (`window: "float:<id>"`).
+    pub float_viewports: std::collections::HashMap<u64, egui::ViewportId>,
     /// In-progress on-canvas gesture (brush stroke points, gradient drag…).
     pub gesture: Option<panels::detail::Gesture>,
     /// The photo and engine interaction a running crop gesture began (see

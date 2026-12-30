@@ -556,6 +556,7 @@ impl LightcraftApp {
         if ctx.will_discard() {
             self.next_widgets.clear();
             self.next_widget_hits.clear();
+            self.next_window_widgets.clear();
             return;
         }
         let mut body = self.presentation_snapshot(ctx);
@@ -572,6 +573,7 @@ impl LightcraftApp {
         Snapshot {
             widgets: std::mem::take(&mut self.next_widgets),
             hits: std::mem::take(&mut self.next_widget_hits),
+            window_widgets: std::mem::take(&mut self.next_window_widgets),
             image: self.image_rect,
             ui_time: ctx.input(|i| i.time),
             hidden: ctx.input(|i| i.viewport().visible() == Some(false)),
@@ -587,6 +589,7 @@ impl LightcraftApp {
     pub(super) fn apply_ui_completion(&mut self, ctx: &egui::Context, body: Snapshot) {
         self.widgets = body.widgets;
         self.widget_hits = body.hits;
+        self.window_widgets = body.window_widgets;
         self.image_rect = body.image;
         let left = crate::text_field::take_left_behind(ctx, body.viewport, body.text_pass);
         if !self.text_save_library_changed()
@@ -735,6 +738,7 @@ impl LightcraftApp {
             self.library_passes.push(panels::library_problem::LibraryPass::Shield);
             panels::library_problem::show(self, &ctx, false);
             (self.next_widgets, self.next_widget_hits) = widgets::take_registries(&ctx);
+            self.next_window_widgets = widgets::take_window_registries(&ctx);
             ctx.request_discard("library problem: shield the window's creation frame");
             self.end_frame(&ctx, t0);
             return;
@@ -748,6 +752,7 @@ impl LightcraftApp {
         if panels::notices::shield_pass(self, &ctx) {
             panels::notices::show(self, &ctx);
             (self.next_widgets, self.next_widget_hits) = widgets::take_registries(&ctx);
+            self.next_window_widgets = widgets::take_window_registries(&ctx);
             ctx.request_discard("notice: shield the prompt's creation frame");
             self.end_frame(&ctx, t0);
             return;
@@ -814,6 +819,7 @@ impl LightcraftApp {
             self.repaint_on_mask_hover_change(&ctx);
             self.update_fullscreen_cursor(&ctx, notice_blocks, pointer_active);
             (self.next_widgets, self.next_widget_hits) = widgets::take_registries(&ctx);
+            self.next_window_widgets = widgets::take_window_registries(&ctx);
             // the docking pass, which says so otherwise, doesn't run: no map is drawn, clear its
             // state and stop fetching its tiles
             self.mini_map = None;
@@ -865,6 +871,7 @@ impl LightcraftApp {
         }
         self.repaint_on_mask_hover_change(&ctx);
         (self.next_widgets, self.next_widget_hits) = widgets::take_registries(&ctx);
+        self.next_window_widgets = widgets::take_window_registries(&ctx);
         self.text_focus = crate::text_field::typing(&ctx);
         self.end_frame(&ctx, t0);
     }
