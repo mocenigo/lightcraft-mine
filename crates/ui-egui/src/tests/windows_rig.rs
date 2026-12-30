@@ -96,10 +96,15 @@ fn a_dialog_mounts_a_window_of_its_own_in_the_rig() {
         }
     }
     assert_eq!(host.viewport_of(id), Some(expected), "the dialog mounted a window of its own");
-    assert!(host.is_open(expected), "the dialog's window is open");
     assert!(expected != egui::ViewportId::ROOT, "the dialog's window is not the main window");
-    // One more frame with the window open: its pass runs nested in the root's (render_child).
+    // is_open reads the viewports the last root input reported (fork viewports.rs:397), and the rig
+    // lists a child in an input only from the frame after its pass ran: the root input is built
+    // before the pass (windows.rs:755) while the child joins CHILDREN when its nested pass runs
+    // (windows.rs:383). viewport_of resolving records the mount (Record.kind, windows.rs:695) but
+    // not the host's report, so one more frame with the window open comes before checking it; that
+    // frame's out.trees also shows the child's pass running nested in the root's (render_child).
     let out = app_pass(&windows, &mut app);
+    assert!(host.is_open(expected), "the dialog's window is open");
     assert!(
         out.trees.iter().any(|(viewport, _)| *viewport == expected),
         "the dialog's window ran a pass of its own"
