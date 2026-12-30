@@ -103,6 +103,18 @@ impl LightcraftApp {
         headless: bool,
         reply: Sender<ControlResponse>,
     ) -> Result<(), String> {
+        self.admit_shot_in(ctx, target, headless, egui::ViewportId::ROOT, reply)
+    }
+
+    /// [`Self::admit_shot`] for another window's capture (the `window` param of `ui.screenshot`).
+    pub(crate) fn admit_shot_in(
+        &mut self,
+        ctx: &egui::Context,
+        target: Option<lightcraft_engine::originals::WriteTarget>,
+        headless: bool,
+        viewport: egui::ViewportId,
+        reply: Sender<ControlResponse>,
+    ) -> Result<(), String> {
         if self.pending_screenshots.len() >= MAX_PENDING_SHOTS {
             return Err(format!("ui.screenshot: {MAX_PENDING_SHOTS} requests are already pending; wait for a reply first"));
         }
@@ -116,6 +128,7 @@ impl LightcraftApp {
             target,
             reply,
             headless: headless && !self.headless_host,
+            viewport,
             admitted_passes: self.ui_passes,
             not_before_ms: now + SHOT_SETTLE_MS,
             // Capture the current settled frame at this instant even if renders are still in flight
@@ -184,6 +197,16 @@ impl LightcraftApp {
                     keep.push(shot);
                     continue;
                 }
+                if shot.viewport != egui::ViewportId::ROOT {
+                    // The headless fallback renders the main window; another window's capture
+                    // fails rather than returning the wrong window's image.
+                    if let Some(slot) = shot.slot.take() {
+                        slot.cancel();
+                    }
+                    let _ = shot.reply.send(serde_json::json!({"ok": false, "error": "ui.screenshot: the compositor delivered no frame for that window; the headless fallback captures only the main window"}));
+                    self.release_shot_bytes(shot.reserved);
+                    continue;
+                }
                 // The compositor delivered nothing (display asleep, window occluded): go headless.
                 log::warn!("ui.screenshot: no frame from the compositor after {SCREENSHOT_FALLBACK_MS} ms; rendering headlessly");
                 if let Some(slot) = shot.slot.take() {
@@ -240,7 +263,7 @@ impl LightcraftApp {
             // One slot per issue: the framework sends the viewport's screenshot command and asks for a
             // pass even while the window is hidden. Its callback only holds a weak slot and wakes the
             // viewport. File writes and replies happen in `collect_screenshots`.
-            let slot = craft::ui::runtime::windows::WindowHost::of(ctx).screenshot(egui::ViewportId::ROOT, MAX_SHOT_BYTES);
+            let slot = craft::ui::runtime::windows::WindowHost::of(ctx).screenshot(shot.viewport, MAX_SHOT_BYTES);
             log::debug!("ui.screenshot {}: issued at {:?}, {} bytes reserved", shot.token, geometry.viewport, shot.reserved);
             shot.slot = Some(slot);
             shot.sent_at_ms = Some(now);

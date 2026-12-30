@@ -25,7 +25,8 @@
 //!   against that window's own registrations; the reply comes once that window consumed it.
 //!   `ui.pointer`, `ui.clipboard` and `ui.zoom` are refused for a non-root `window` with a reason.
 //! - `ui.set {view?, panel?, filmstrip?, leftPanel?, zoom?, …}` / `ui.dialog.confirm|cancel`
-//! - `ui.screenshot {path?, headless?}` (headless: CPU-rendered, no compositor needed), `ui.resize {width, height}`, `ui.render {id?, size?, path?}`, `app.quit`
+//! - `ui.screenshot {path?, headless?, window?}` (headless: CPU-rendered, no compositor needed;
+//!   `window` captures another window through the compositor, never headless), `ui.resize {width, height}`, `ui.render {id?, size?, path?}`, `app.quit`
 
 use std::sync::mpsc::Sender;
 
@@ -135,6 +136,8 @@ pub enum Outcome {
     Screenshot {
         target: Option<lightcraft_engine::originals::WriteTarget>,
         headless: bool,
+        /// The window to capture: ROOT for the main window, another viewport for `window`.
+        viewport: egui::ViewportId,
     },
     /// A synthetic-input request that must wait for a fresh layout and for its last event to be
     /// consumed before it is answered (see `LightcraftApp::admit_gesture`).
@@ -204,6 +207,12 @@ pub fn inspect(app: &LightcraftApp, ctx: &egui::Context) -> Value {
         "selection": app.session.selection.ids.iter().map(|p| p.0).collect::<Vec<_>>(),
         "activeMask": app.session.active_mask,
         "widgetCount": app.widgets.len(),
+        // The other windows drawn in the last completed frame: their widget counts by viewport,
+        // and the floating dock window ids that name them for `window: "float:<id>"`.
+        "windows": {
+            "widgets": app.window_widgets.iter().map(|(viewport, (rects, _))| (format!("{viewport:?}"), rects.len())).collect::<std::collections::BTreeMap<_, _>>(),
+            "floats": app.float_viewports.iter().map(|(id, viewport)| (id.to_string(), format!("{viewport:?}"))).collect::<std::collections::BTreeMap<_, _>>(),
+        },
         "localExpansion": crate::panels::left::local_expansion_status(app, ctx),
         "perf": {"viewFollowed": app.session.view_followed, "viewWorkedOut": app.session.view_worked_out, "viewKept": app.session.view_kept, "frameMs": app.perf.frame_ms, "logicMs": app.perf.logic_ms, "updateMs": app.perf.update_ms, "maxUpdateMs": app.perf.max_update_ms, "fps": app.perf.fps, "lastRenderMs": app.renderer.last_main_ms, "renderQueue": app.renderer.queued(), "rendersInFlight": app.renderer.in_flight(), "pendingSlots": app.renderer.pending_slots(), "mergeRunning": app.merge.busy(), "lastMerge": app.merge.last_result, "rendersDone": app.renderer.completed, "thumbTextures": app.renderer.thumb_textures(), "thumbsMade": app.renderer.thumbs_made, "variantTextures": app.renderer.variant_textures(), "gpu": (lightcraft_engine::gpu::ready() && lightcraft_engine::gpu::available()).then(lightcraft_engine::gpu::adapter_name).flatten(), "gpuReason": lightcraft_engine::gpu::unavailable_reason(), "gpuFallback": lightcraft_engine::gpu::last_fallback(), "gpuWindowDevice": lightcraft_engine::gpu::on_window_device(), "screenTextures": app.renderer.has_screen_textures(), "mainOnGpu": app.renderer.textures.get(&crate::render::Slot::Main).is_some_and(|t| t.native.is_some()), "loupeSteps": app.loupe_timing.to_json(), "previewCache": preview_cache_json(app)},
         "loupe": app.loupe_shown.map(|(p, src)| json!({
@@ -994,8 +1003,16 @@ pub fn handle(app: &mut LightcraftApp, ctx: &egui::Context, req: &ControlRequest
                 },
                 None => None,
             };
+            let viewport = match target_viewport(app, ctx, "ui.screenshot", p) {
+                Ok(viewport) => viewport,
+                Err(error) => return err(error),
+            };
+            let headless = p.get("headless").and_then(Value::as_bool).unwrap_or(false);
+            if headless && viewport != egui::ViewportId::ROOT {
+                return err("ui.screenshot: a headless capture renders the main window; omit `headless` to capture another window");
+            }
             ctx.request_repaint();
-            Outcome::Screenshot { target, headless: p.get("headless").and_then(Value::as_bool).unwrap_or(false) }
+            Outcome::Screenshot { target, headless, viewport }
         }
         "ui.render" => {
             let id = match p.get("id").filter(|v| !v.is_null()) {

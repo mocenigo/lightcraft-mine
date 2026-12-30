@@ -743,6 +743,8 @@ struct PendingShot {
     target: Option<lightcraft_engine::originals::WriteTarget>,
     reply: Sender<ControlResponse>,
     headless: bool,
+    /// The window to capture: ROOT for the main window, another viewport for a `window` request.
+    viewport: egui::ViewportId,
     /// Admitted UI pass count and monotonic deadlines (milliseconds).
     admitted_passes: u64,
     not_before_ms: f64,

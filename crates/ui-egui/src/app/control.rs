@@ -29,8 +29,8 @@ impl LightcraftApp {
                     let _ = reply.send(v);
                 }
                 control::Outcome::Later => {}
-                control::Outcome::Screenshot { target, headless } => {
-                    if let Err(error) = self.admit_shot(ctx, target, headless, reply.clone()) {
+                control::Outcome::Screenshot { target, headless, viewport } => {
+                    if let Err(error) = self.admit_shot_in(ctx, target, headless, viewport, reply.clone()) {
                         let _ = reply.send(serde_json::json!({"ok": false, "error": error}));
                     }
                 }
