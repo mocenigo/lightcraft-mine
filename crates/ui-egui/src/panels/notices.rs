@@ -762,6 +762,8 @@ fn window(ctx: &egui::Context, id: &str, title: &str, text: &str, buttons: &[(&s
                 .opened(Bind::given(true))
                 .closable(false)
                 .backdrop(Backdrop::Scrim)
+                // An OS window of its own where the host opens windows; the layer above is the fallback.
+                .viewport_with(crate::dialogs::native_window_spec())
                 .footer(|ui, _| {
                     let (clicked, shown) = crate::dialogs::footer_button_responses(ui, id, &specs);
                     if clicked.is_some() {

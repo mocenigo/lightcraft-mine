@@ -1141,6 +1141,8 @@ fn blocking_window(
                     overlay
                 })
                 .footer(|ui, _| footer(ui))
+                // An OS window of its own where the host opens windows; the layer above is the fallback.
+                .viewport_with(crate::dialogs::native_window_spec())
                 .show(ui, |ui, _| {
                     // a fixed width: a wrapped label in an auto-sized, centred window would move it every frame
                     ui.set_width(width);

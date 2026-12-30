@@ -81,6 +81,8 @@ pub(super) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
                 }
             }
         })
+        // An OS window of its own where the host opens windows; the layer above is the fallback elsewhere.
+        .viewport_with(super::native_window_spec())
         .show(root, |ui, _| {
             // the dialog is as wide as its body asks: a fixed width, not the whole window
             ui.set_width(crate::panels::mask_effects::SAVE_BODY_WIDTH);
@@ -94,7 +96,10 @@ pub(super) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
         return;
     }
     crate::widgets::register_response("dialog:window", output.response.rect, &output.response);
-    if !popup_was_open && let Some(band) = title_bar {
+    if !super::opens_own_window(&ctx)
+        && !popup_was_open
+        && let Some(band) = title_bar
+    {
         super::title_bar_handle(&ctx, band, output.response.rect);
     }
     if blocked {

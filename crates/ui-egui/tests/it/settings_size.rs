@@ -1,6 +1,8 @@
 //! The Settings dialog keeps its size while its filter is typed in (#7444): the shell gives the dialog
 //! an explicit size on a resizable fit, so the measured content no longer sizes it and what the filter
-//! finds — a different width and height every keystroke — cannot resize it.
+//! finds — a different width and height every keystroke — cannot resize it. Every dialog also mounts in
+//! an OS window of its own where the host opens windows, with the in-layer presentation as the
+//! framework's fallback everywhere else.
 use egui::vec2;
 use egui_kittest::{Harness, kittest::Queryable};
 use lightcraft_ui_egui::{LightcraftApp, Services};
@@ -54,4 +56,40 @@ fn typing_in_the_filter_does_not_resize_the_dialog() {
     h.get_by_label("Filter settings").type_text("zqx");
     h.run_steps(8);
     assert_same_size(before, dialog_window(&h), "a filter that finds nothing");
+}
+
+/// The dim area the shell paints under an in-layer dialog, as a layer id.
+fn dim_layer() -> egui::LayerId {
+    egui::LayerId::new(egui::Order::Middle, egui::Id::unique("dialog-dim"))
+}
+
+/// On a host that opens windows of its own — egui not embedding viewports, as the desktop host sets —
+/// a dialog mounts in an OS window of its own: the main window is no longer dimmed under it (the
+/// framework blocks it as app-modal instead), and the dialog still works through the mount. On an
+/// embedding host (headless, web) the in-layer presentation, dim included, is unchanged. MacOS only:
+/// on other desktop platforms whether dialogs open windows is the library's policy, still to be decided.
+#[cfg(target_os = "macos")]
+#[test]
+fn a_dialog_dims_the_main_window_only_while_it_shares_it() {
+    let dim_shown = |h: &Harness<'_, LightcraftApp>| h.ctx.memory(|m| m.areas().is_visible(&dim_layer()));
+
+    // The embedding host (headless, web): the dialog shares the main window and dims it.
+    let mut h = harness();
+    h.state_mut().run("app.settings", serde_json::json!({ "tab": "general" })).expect("Settings opens");
+    h.run_steps(8);
+    assert!(dim_shown(&h), "the in-layer dialog dims the main window under it");
+
+    // A host that opens windows: the dialog mounts in an OS window of its own, floating above the main
+    // window, which the framework blocks as app-modal — nothing under the dialog to dim — and the
+    // dialog still works through the mount.
+    let mut h = harness();
+    h.ctx.set_embed_viewports(false);
+    h.state_mut().run("app.settings", serde_json::json!({ "tab": "general" })).expect("Settings opens");
+    h.run_steps(8);
+    assert!(!dim_shown(&h), "a dialog in an OS window of its own does not dim the main window");
+    h.get_by_label("Filter settings").click();
+    h.run_steps(2);
+    h.get_by_label("Filter settings").type_text("cache");
+    h.run_steps(8);
+    assert!(h.state().widgets.iter().any(|(id, _)| id.starts_with("settingsFound:")), "the filter works through the viewport mount");
 }

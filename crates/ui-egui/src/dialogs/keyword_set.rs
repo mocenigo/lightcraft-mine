@@ -90,12 +90,17 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
                         .closable(false)
                         .opened(Bind::given(true))
                         .shaped(|dialog| {
-                            dialog.id(egui::Id::unique("lightcraft.keyword-set")).enabled(!blocked).overlay(|mut overlay| {
-                                // LightCraft dismisses only a primary press-and-release outside,
-                                // excluding the integrated titlebar; the shared helper below owns it.
-                                overlay.dismiss = overlay.dismiss.outside(Outside::Keep);
-                                overlay
-                            })
+                            dialog
+                                .id(egui::Id::unique("lightcraft.keyword-set"))
+                                .enabled(!blocked)
+                                .overlay(|mut overlay| {
+                                    // LightCraft dismisses only a primary press-and-release outside,
+                                    // excluding the integrated titlebar; the shared helper below owns it.
+                                    overlay.dismiss = overlay.dismiss.outside(Outside::Keep);
+                                    overlay
+                                })
+                                // An OS window of its own where the host opens windows; the layer above is the fallback.
+                                .viewport_with(super::native_window_spec())
                         })
                         .show(ui, |ui, cx, draft| {
                             if body(ui, draft, replacing) {

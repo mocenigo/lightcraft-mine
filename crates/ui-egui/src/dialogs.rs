@@ -529,6 +529,10 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
     // Settings keeps its top edge, and the widest it has been, while tabs of different sizes are shown, so its tab
     // row stays where it is (centred like the others, the row jumped with each tab's height)
     let settings = matches!(dlg, Dialog::Settings { .. });
+    // Every dialog below mounts in an OS window of its own where the host opens windows; this says whether
+    // that window will actually open this pass, so the in-layer presentation assumptions (the dim, the
+    // title-bar handle) follow the mount the framework will take, including its fallback.
+    let own_window = opens_own_window(&ctx);
     let top = (screen.height() * 0.08).clamp(DIALOG_SCREEN_MARGIN, 96.0);
     // Every dialog fits the window (#781): the framework scrolls a body that doesn't. Settings is never taller than
     // `body_max`, so its tab bar stays put and its pages scroll by themselves.
@@ -585,8 +589,10 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
     let copying = crate::export_task::is_copying(app);
     let (informational, ok_at) = (footer.informational, footer.ok);
     // The backdrop dims the window under the dialog. Like a macOS sheet, the dialog leaves the integrated title bar
-    // lit: the window buttons the OS draws over it do not dim. It is an area below the dialog's layer.
-    if real {
+    // lit: the window buttons the OS draws over it do not dim. It is an area below the dialog's layer. Not under a
+    // dialog in an OS window of its own: that window floats above the main one, which the framework already blocks
+    // as app-modal, so there is nothing under the dialog to dim.
+    if real && !own_window {
         egui::Area::new(egui::Id::unique("dialog-dim")).order(egui::Order::Middle).fixed_pos(screen.min).interactable(false).show(&ctx, |ui| {
             ui.painter().rect_filled(below_title_bar(screen, title_bar), 0.0, crate::theme::Tokens::get(ui.ctx()).shade(crate::theme::SCRIM_ALPHA));
         });
@@ -677,6 +683,11 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
     } else {
         Vec::new()
     };
+    // Every dialog opens in an OS window of its own, with the OS's frame and title bar, where the host opens
+    // windows; where one cannot open — headless and web hosts embed viewports, a full-screen or Wayland-
+    // maximized main window covers its opener, a window failed to attach — the framework keeps the layer
+    // shaped above as the fallback, title row included. Called last, after every setting that shapes the layer.
+    dialog = dialog.viewport_with(native_window_spec());
     let output = dialog
         .show(host, |ui, _| {
             let real = !ui.is_sizing_pass() && !craft::ui::runtime::measure::active(ui.ctx());
@@ -752,7 +763,8 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
         ctx.data_mut(|d| d.insert_temp(grown_id, content_w));
         ctx.request_repaint();
     }
-    if !popup_was_open
+    if !own_window
+        && !popup_was_open
         && settled
         && let Some(band) = title_bar
     {
@@ -908,6 +920,22 @@ fn settle_dialog(app: &mut LightcraftApp, ctx: &egui::Context, mut dlg: Dialog, 
         crate::immich::close(app);
     }
     app.ui.dialog = if close { None } else { Some(dlg) };
+}
+
+/// The spec a dialog's OS window opens with: an OS-framed window whose title bar carries the dialog's
+/// title and stands for its title row, so the framework draws no in-dialog title row under it. Every
+/// platform that draws its own window frames gives the same normal title bar; where no window opens,
+/// the spec is unused and the dialog keeps its layer.
+pub(crate) fn native_window_spec() -> craft::ui::runtime::windows::WindowSpec {
+    craft::ui::runtime::windows::WindowSpec::dialog().chrome(craft::host::target::WindowChrome::Native)
+}
+
+/// Whether a dialog mounted this pass shows in an OS window of its own rather than its fallback layer:
+/// the host opens windows (not headless, where egui embeds viewports, and not web) and the running
+/// window is neither full screen nor, on Wayland, maximized. The framework's mount decision repeats
+/// this check, so the in-layer presentation assumptions above (the dim, the title-bar handle) follow it.
+fn opens_own_window(ctx: &egui::Context) -> bool {
+    craft::ui::runtime::windows::WindowHost::of(ctx).opens_windows()
 }
 
 /// The band of the top bar that doubles as the window's title bar, as drawn last frame: `None`
@@ -2644,7 +2672,10 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
             crate::theme::font_credits(app.chinese_font.is_some())
         ));
     // The app owns the open state. An unbound dialog remembers that OK closed it and opens only a backdrop next time.
-    let dialog = AboutDialog::new(&info, credits::framework_credits()).opened(Bind::given(true));
+    let dialog = AboutDialog::new(&info, credits::framework_credits())
+        .opened(Bind::given(true))
+        // An OS window of its own where the host opens windows; the layer is the fallback, as with every dialog.
+        .shaped(|d| d.viewport_with(native_window_spec()));
     let (out, record) = craft::ui::runtime::inspect::record(root, egui::Id::unique("about-app-contract"), |ui| {
         craft::ui::runtime::overlay::stack_place(ui, STACK_DIALOG, egui::Id::unique("lightcraft.dialog"), dialog_id(&Dialog::About), |ui| {
             dialog.show(ui)

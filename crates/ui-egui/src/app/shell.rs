@@ -5,6 +5,7 @@
 //! the Library, Tools, Presets and photo bodies, including detail rendering and filmstrip.
 
 use craft::ui::contract::Bind;
+use craft::ui::dialog::DialogWindows;
 use craft::ui::runtime::env::{RootEnv, Scale, WindowKey};
 use craft::ui::runtime::frame::{FrameInput, set_input};
 use craft::ui::shell::{AppShell, ScreenMode, Slot};
@@ -89,6 +90,9 @@ pub(super) fn prepare(app: &LightcraftApp, ctx: &egui::Context) {
     root.mode = if kind.is_dark() { craft::theme::ModeChoice::Dark } else { craft::theme::ModeChoice::Light };
     root.scale = Scale::new(ctx.zoom_factor());
     root.tab_toggles_chrome = false;
+    // Dialogs open in an OS window of their own on macOS; every other platform keeps the in-layer dialog, which the
+    // framework folds a viewport mount back to.
+    root.values.set(DialogWindows::MacOnly);
     let mut input = FrameInput::new(root).commands(crate::shortcuts::framework_commands(&app.ui.settings.keymap));
     // The framework's own words (menus, tooltips, dialog titles, table headers) in LightCraft's language, for the
     // whole window; English keeps the framework's own, with a host that names the app.
