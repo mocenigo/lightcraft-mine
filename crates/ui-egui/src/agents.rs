@@ -234,7 +234,18 @@ mod tests {
         assert_eq!(client.join().unwrap(), Ok(json!({"answered": true})));
 
         agents.switch = Some(AgentSwitch::fixed(true, false));
-        agents.sync(&ctx);
+        // The stop is asynchronous too (upstream eb2ac66749): the sync stops the server, but the
+        // connection file's removal is a queued job (link.rs take_down -> Job::Remove), so wait
+        // for it with a bound instead of assuming the first sync has removed it.
+        let deadline = Instant::now() + Duration::from_secs(15);
+        loop {
+            agents.sync(&ctx);
+            if read_connection(&dir).unwrap().is_none() {
+                break;
+            }
+            assert!(Instant::now() < deadline, "the connection file never went: {:?}", agents.status());
+            std::thread::sleep(Duration::from_millis(10));
+        }
         assert_eq!(agents.status().port, None, "stopped when the switch turned off");
         assert!(read_connection(&dir).unwrap().is_none(), "and its connection file is gone");
         drop(agents);
