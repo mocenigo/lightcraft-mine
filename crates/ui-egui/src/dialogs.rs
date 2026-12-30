@@ -2654,7 +2654,7 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
     if blocked || crate::panels::library_problem::blocks_dialog_input(app) {
         return;
     }
-    use craft::ui::contract::Bind;
+    use craft::ui::contract::{Bind, Props as _};
     use craft::ui::patterns::form_dialogs::{AboutDialog, AboutInfo, AboutLink};
     // The channel's name and version line (Nightly: `0.21.0 (nightly-v1)`), and on Nightly the exact source
     // commit, so a report can name the build (plain text, as the catalogs carry no translated sentence for it).
@@ -2677,7 +2677,9 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
     let dialog = AboutDialog::new(&info, credits::framework_credits())
         .opened(Bind::given(true))
         // An OS window of its own where the host opens windows; the layer is the fallback, as with every dialog.
-        .shaped(|d| d.viewport_with(native_window_spec()));
+        // The explicit id matches the generic path's (dialogs.rs:606), so the control channel's
+        // window:"dialog" lookup reaches this mount too; shaped runs last (fork about.rs:379).
+        .shaped(|d| d.id(dialog_id(&Dialog::About)).viewport_with(native_window_spec()));
     let (out, record) = craft::ui::runtime::inspect::record(root, egui::Id::unique("about-app-contract"), |ui| {
         craft::ui::runtime::overlay::stack_place(ui, STACK_DIALOG, egui::Id::unique("lightcraft.dialog"), dialog_id(&Dialog::About), |ui| {
             dialog.show(ui)

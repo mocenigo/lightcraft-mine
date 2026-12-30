@@ -14,10 +14,6 @@ pub(super) fn active(app: &LightcraftApp, _ctx: &egui::Context) -> bool {
     matches!(app.ui.dialog, Some(Dialog::SaveEffect { .. }))
 }
 
-pub(super) fn owner() -> egui::Id {
-    egui::Id::unique("lightcraft.save-effect")
-}
-
 /// Context-only legacy callers still mount the same real SDK shell, never an egui Window.
 /// The production root path below does not introduce this extra Area.
 pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) {
@@ -26,11 +22,14 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
 
 pub(super) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: bool) {
     let Some(mut dialog @ Dialog::SaveEffect { .. }) = app.ui.dialog.clone() else { return };
+    // The same explicit id the generic path gives its dialog (dialogs.rs:606), so the control
+    // channel's window:"dialog" lookup reaches this mount; the family check and footer salt key on it.
+    let id = super::dialog_id(&dialog);
     let at_start = dialog.clone();
     let ctx = root.ctx().clone();
     let blocked = blocked || crate::panels::library_problem::blocks_dialog_input(app);
     let title_bar = super::title_bar_band(app);
-    let popup_was_open = egui::Popup::is_any_open(&ctx) || craft::ui::runtime::overlay::family(&ctx, owner()).len() > 1;
+    let popup_was_open = egui::Popup::is_any_open(&ctx) || craft::ui::runtime::overlay::family(&ctx, id).len() > 1;
     let close = Cell::new(false);
     let screen = ctx.content_rect();
     let share = craft::ui::contract::overlay::ViewportShare::new(
@@ -42,7 +41,7 @@ pub(super) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
     // The Save body and footer own real SDK leaves. Name alone supplies the body
     // submit signal; no default-Enter route is enabled by the footer Buttons.
     let output = FrameworkDialog::new(crate::i18n::tr("New Effect Preset").to_owned())
-        .id(owner())
+        .id(id)
         .opened(Bind::given(true))
         .closable(false)
         .close_on_enter(false)
@@ -73,7 +72,7 @@ pub(super) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
                     primary,
                 },
             ];
-            if let Some(at) = super::footer_buttons(ui, owner(), &buttons) {
+            if let Some(at) = super::footer_buttons(ui, id, &buttons) {
                 if at == 0 {
                     close.set(true);
                 } else {

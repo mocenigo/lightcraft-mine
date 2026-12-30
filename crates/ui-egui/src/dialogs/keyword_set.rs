@@ -75,8 +75,11 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
     let mode = if kind.is_dark() { craft::theme::Mode::Dark } else { craft::theme::Mode::Light };
     let outside = app.ui.settings.close_dialogs_outside;
     let title_bar = super::title_bar_band(app);
+    // The same explicit id the generic path gives its dialog (dialogs.rs:606), so the control
+    // channel's window:"dialog" lookup reaches this mount; the family check keys on it too.
+    let id = super::dialog_id(&dialog);
     let popup_was_open =
-        egui::Popup::is_any_open(ctx) || craft::ui::runtime::overlay::family(ctx, egui::Id::unique("lightcraft.keyword-set")).len() > 1;
+        egui::Popup::is_any_open(ctx) || craft::ui::runtime::overlay::family(ctx, id).len() > 1;
     let mut output = None;
     // Whether the dialog shows in an OS window of its own this pass, read in the scope it shows in; the
     // title-bar handle below follows it, as every dialog's does.
@@ -95,7 +98,7 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
                         .opened(Bind::given(true))
                         .shaped(|dialog| {
                             dialog
-                                .id(egui::Id::unique("lightcraft.keyword-set"))
+                                .id(id)
                                 .enabled(!blocked)
                                 .overlay(|mut overlay| {
                                     // LightCraft dismisses only a primary press-and-release outside,
