@@ -1854,3 +1854,82 @@ mod completion_clipboard_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod window_target_tests {
+    //! The `window` param's validation and the per-viewport widget lookups, without a window
+    //! system: resolution fails closed wherever no OS window of its own exists (a plain context
+    //! reports none), and the lookups read each viewport's own registrations.
+
+    use super::*;
+
+    fn app() -> LightcraftApp {
+        LightcraftApp::new(lightcraft_engine::Session::new(), crate::Services::default())
+    }
+
+    #[test]
+    fn the_window_param_validates_before_any_routing() {
+        let app = app();
+        let ctx = egui::Context::default();
+        // Absent and "root" name the main window.
+        assert_eq!(target_viewport(&app, &ctx, "ui.click", &serde_json::json!({})).unwrap(), egui::ViewportId::ROOT);
+        assert_eq!(
+            target_viewport(&app, &ctx, "ui.click", &serde_json::json!({"window": "root"})).unwrap(),
+            egui::ViewportId::ROOT
+        );
+        // "dialog" with no dialog open is refused with a reason.
+        let error = target_viewport(&app, &ctx, "ui.click", &serde_json::json!({"window": "dialog"})).unwrap_err();
+        assert!(error.contains("no dialog is open"), "{error}");
+        // An unknown value names the accepted ones.
+        let error = target_viewport(&app, &ctx, "ui.click", &serde_json::json!({"window": "kitchen"})).unwrap_err();
+        assert!(error.contains("\"root\"") && error.contains("\"dialog\"") && error.contains("float:<id>"), "{error}");
+        // A float id that is not a number, and one that never drew in its own window.
+        let error = target_viewport(&app, &ctx, "ui.click", &serde_json::json!({"window": "float:abc"})).unwrap_err();
+        assert!(error.contains("number"), "{error}");
+        let error = target_viewport(&app, &ctx, "ui.click", &serde_json::json!({"window": "float:7"})).unwrap_err();
+        assert!(error.contains("float"), "{error}");
+    }
+
+    #[test]
+    fn a_dialog_without_its_own_window_is_refused() {
+        let mut app = app();
+        let ctx = egui::Context::default();
+        app.ui.dialog = Some(crate::state::Dialog::Print);
+        // No window system reports the dialog's viewport, so it shows in the main window.
+        let error = target_viewport(&app, &ctx, "ui.click", &serde_json::json!({"window": "dialog"})).unwrap_err();
+        assert!(error.contains("main window"), "{error}");
+        // A recorded float whose window is not open is refused too.
+        let float = egui::ViewportId::from_hash_of("float-window");
+        app.float_viewports.insert(7, float);
+        let error = target_viewport(&app, &ctx, "ui.click", &serde_json::json!({"window": "float:7"})).unwrap_err();
+        assert!(error.contains("not open"), "{error}");
+    }
+
+    #[test]
+    fn widget_lookups_resolve_in_their_own_viewport() {
+        let mut app = app();
+        let ctx = egui::Context::default();
+        let other = egui::ViewportId::from_hash_of("other-window");
+        let root_rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(10.0, 10.0));
+        let other_rect = egui::Rect::from_min_size(egui::pos2(5.0, 5.0), egui::vec2(20.0, 20.0));
+        app.widgets.push(("button:root".to_owned(), root_rect));
+        app.window_widgets.insert(other, (vec![("button:dialog".to_owned(), other_rect)], vec![]));
+        // ROOT reads the main window's registry only.
+        assert_eq!(widget_rect_in(&app, "button:root", egui::ViewportId::ROOT), Some(root_rect));
+        assert_eq!(widget_rect_in(&app, "button:dialog", egui::ViewportId::ROOT), None);
+        // Another window reads its own registrations, in its own points.
+        assert_eq!(widget_rect_in(&app, "button:dialog", other), Some(other_rect));
+        assert_eq!(widget_rect_in(&app, "button:root", other), None);
+        assert_eq!(widget_hit_in(&app, "button:dialog", other), None);
+        // The visibility check reads the hit's own clipped rect for another window.
+        let hit = crate::widgets::WidgetHit {
+            id: egui::Id::new("button:dialog"),
+            layer_id: egui::LayerId::background(),
+            interact_rect: other_rect,
+            enabled: true,
+        };
+        assert!(widget_target_visible_in(&ctx, Some(hit), egui::pos2(10.0, 10.0), other));
+        assert!(!widget_target_visible_in(&ctx, Some(hit), egui::pos2(100.0, 100.0), other));
+        assert!(!widget_target_visible_in(&ctx, None, egui::pos2(10.0, 10.0), other));
+    }
+}
