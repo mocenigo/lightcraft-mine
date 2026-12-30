@@ -94,7 +94,11 @@ pub(super) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
     if root.is_sizing_pass() || craft::ui::runtime::measure::active(&ctx) {
         return;
     }
-    crate::widgets::register_response("dialog:window", output.response.rect, &output.response);
+    // Register in the window the dialog mounted in, when it mounted one (viewport_of resolves now
+    // that every dialog registers .id(dialog_id(&dlg))); headless and layer-fallback hosts resolve
+    // none and keep the caller's registry, byte-identical to register_response.
+    let window_viewport = craft::ui::runtime::windows::WindowHost::of(&ctx).viewport_of(id).unwrap_or(ctx.viewport_id());
+    crate::widgets::register_response_in(window_viewport, "dialog:window", output.response.rect, &output.response);
     if !super::opens_own_window(root)
         && !popup_was_open
         && let Some(band) = title_bar

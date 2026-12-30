@@ -79,9 +79,11 @@ fn a_dialog_mounts_a_window_of_its_own_in_the_rig() {
     // takes the generic path, where the app sets the dialog component's id to dialog_id(&dlg)
     // (dialogs.rs:543, :606) and the fork uses that id verbatim as the component id (fork
     // props.rs:108, steps/id.rs:81), so viewport_of(dialog_id) resolves exactly when the mount
-    // happens — the same lookup the control channel's window:"dialog" resolves. About was tried
-    // first and cannot resolve: its custom path (dialogs.rs:307, :2650) never sets that id (fork
-    // about.rs:416 builds the component with automation_key only), so its mount id is derived.
+    // happens — the same lookup the control channel's window:"dialog" resolves. About takes the
+    // custom path and was tried first: before the id fix (5cd5298d0) its component id was derived
+    // (fork about.rs:416 builds the component with automation_key only), so viewport_of(dialog_id)
+    // could not resolve; the id fix gave the custom paths the same explicit .id(dialog_id(&dlg)),
+    // which the increment-8 test below relies on.
     app.ui.dialog = Some(crate::state::Dialog::WhatsNew);
     let id = crate::dialogs::dialog_id(&crate::state::Dialog::WhatsNew);
     let expected = egui::ViewportId::from_hash_of(id);
@@ -186,5 +188,63 @@ fn a_click_into_the_dialog_window_reaches_the_dialogs_own_pass() {
     assert!(app.ui.dialog.is_none(), "the dialog's Close button was pressed in its own window");
     // ...and the main window's synthetic queue was never used: the input went through the
     // framework's per-viewport lane, not the ROOT path.
+    assert!(app.synthetic.is_empty(), "the ROOT synthetic queue was never used");
+}
+
+#[test]
+fn a_custom_path_dialogs_window_registers_in_its_own_window() {
+    let windows = Windows::new();
+    crate::theme::install_fonts(&windows.ctx);
+    crate::theme::apply(&windows.ctx);
+    let (tx, rx) = std::sync::mpsc::channel::<crate::ControlRequest>();
+    let mut app = LightcraftApp::new(lightcraft_engine::Session::with_demo(), Services::default()).with_control(rx);
+    app.install_framework(&windows.ctx);
+    // About takes the custom show_root path (dialogs.rs:2650). The id fix (5cd5298d0) registers its
+    // component under dialog_id(&About), so its mount resolves like the generic path's, and inc8
+    // registers its post-show widgets in the mount window's registry (register_response_in,
+    // widgets.rs) instead of the main window's: the response the custom path registers was created
+    // in the dialog's own pass, so its rect is already in that window's points.
+    app.ui.dialog = Some(crate::state::Dialog::About);
+    let id = crate::dialogs::dialog_id(&crate::state::Dialog::About);
+    let expected = egui::ViewportId::from_hash_of(id);
+    let host = craft::ui::runtime::windows::WindowHost::of(&windows.ctx);
+    for _ in 0..5 {
+        app_pass(&windows, &mut app);
+        if host.viewport_of(id) == Some(expected) {
+            break;
+        }
+    }
+    assert_eq!(host.viewport_of(id), Some(expected), "About mounted a window of its own (id fix)");
+    // target_viewport requires is_open (control.rs:1293), reported one frame after the mount (inc5).
+    app_pass(&windows, &mut app);
+    assert!(host.is_open(expected), "About's window is open");
+    // inc8: the dialog window's rect is registered in the dialog window's registry...
+    assert!(
+        app.window_widgets.get(&expected).is_some_and(|(rects, _)| rects.iter().any(|(w, _)| w == "dialog:window")),
+        "About's window rect registered in the dialog window's registry"
+    );
+    // ...and no longer in the main window's registry.
+    assert!(
+        !app.widgets.iter().any(|(w, _)| w == "dialog:window"),
+        "the main window's registry no longer carries the dialog window's rect"
+    );
+    // The ROOT-path widget lookup fails closed with the clear message while About is mounted...
+    let reply = control_request(&windows, &mut app, &tx, "ui.clickWidget", serde_json::json!({ "id": "dialog:window" }));
+    assert_eq!(reply["ok"], false, "ROOT-path lookup refuses while About is mounted: {reply}");
+    assert!(
+        reply["error"].as_str().is_some_and(|e| e.contains("no widget")),
+        "the refusal names the missing widget: {reply}"
+    );
+    // ...and the dialog-window path resolves the same id in the dialog window's own registry,
+    // injecting the click into that window's lane (app.synthetic stays empty).
+    let reply = control_request(
+        &windows,
+        &mut app,
+        &tx,
+        "ui.clickWidget",
+        serde_json::json!({ "window": "dialog", "id": "dialog:window" }),
+    );
+    assert_eq!(reply["ok"], true, "window:\"dialog\" resolves About's window rect: {reply}");
+    assert!(!reply["result"]["rect"].is_null(), "the reply carries the rect resolved in that window: {reply}");
     assert!(app.synthetic.is_empty(), "the ROOT synthetic queue was never used");
 }

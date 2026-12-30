@@ -741,7 +741,11 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
     window.layer_id = layer;
     window.rect = window_rect;
     window.interact_rect = window_rect;
-    crate::widgets::register_response("dialog:window", window.rect, &window);
+    // Register in the window the dialog mounted in, when it mounted one (viewport_of resolves now
+    // that every dialog registers .id(dialog_id(&dlg))); headless and layer-fallback hosts resolve
+    // none and keep the caller's registry, byte-identical to register_response.
+    let window_viewport = craft::ui::runtime::windows::WindowHost::of(&ctx).viewport_of(id).unwrap_or(ctx.viewport_id());
+    crate::widgets::register_response_in(window_viewport, "dialog:window", window.rect, &window);
     if (import || settings) && ctx.data(|d| d.get_temp::<f32>(id.with("window-height"))).is_none_or(|h| (h - window_rect.height()).abs() > 0.5) {
         ctx.data_mut(|d| d.insert_temp(id.with("window-height"), window_rect.height()));
         ctx.request_repaint();
@@ -2687,7 +2691,13 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
     });
     // The framework dialog's window and its OK under the names every dialog has, with their real responses.
     if !root.is_sizing_pass() && !craft::ui::runtime::measure::active(root.ctx()) {
-        crate::widgets::register_response("dialog:window", out.response.rect, &out.response);
+        // Register in the window About mounted in, when it mounted one (the id fix makes
+        // viewport_of resolve here); headless and layer-fallback hosts resolve none and keep the
+        // caller's registry, byte-identical to register_response.
+        let about_viewport = craft::ui::runtime::windows::WindowHost::of(root.ctx())
+            .viewport_of(dialog_id(&Dialog::About))
+            .unwrap_or(root.ctx().viewport_id());
+        crate::widgets::register_response_in(about_viewport, "dialog:window", out.response.rect, &out.response);
         let ok = [crate::i18n::tr("OK"), crate::i18n::tr("Close")];
         if let Some(element) = record.iter().flat_map(|record| record.elements.iter()).find(|element| {
             element.component == "Button"
@@ -2695,7 +2705,7 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
                 && element.facts.as_ref().and_then(|facts| facts.name.as_deref()).is_some_and(|name| ok.contains(&name))
         }) && let Some(response) = root.ctx().read_response(element.id)
         {
-            crate::widgets::register_response("button:dialogOk", element.rect, &response);
+            crate::widgets::register_response_in(about_viewport, "button:dialogOk", element.rect, &response);
         }
     }
     if let Some(url) = out.link {

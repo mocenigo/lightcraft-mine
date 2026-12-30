@@ -222,7 +222,13 @@ pub type WindowWidgets = std::collections::HashMap<egui::ViewportId, (Vec<(Strin
 /// keeps the original registry under `lc-registry` (read directly by the docking code); another
 /// window's registrations go into a per-viewport map under `lc-registry-windows`.
 fn with_registry<R>(ctx: &egui::Context, f: impl FnOnce(&mut Registry) -> R) -> R {
-    let viewport = ctx.viewport_id();
+    with_registry_in(ctx.viewport_id(), ctx, f)
+}
+
+/// [`with_registry`] publishing in `viewport`'s registry instead of the viewport the caller draws
+/// in: the automation registrations of a window other than the caller's (a natively mounted
+/// dialog's widgets, recorded from the main window's pass after the dialog's show returned).
+fn with_registry_in<R>(viewport: egui::ViewportId, ctx: &egui::Context, f: impl FnOnce(&mut Registry) -> R) -> R {
     ctx.data_mut(|d| {
         if viewport == egui::ViewportId::ROOT {
             f(d.get_temp_mut_or_default::<Registry>(egui::Id::unique("lc-registry")))
@@ -284,11 +290,28 @@ pub fn register_response(id: impl Into<String>, rect: Rect, response: &egui::Res
     register_hit(&response.ctx, id, rect, hit);
 }
 
+/// [`register_response`] publishing in `viewport`'s registry rather than the caller's: for a
+/// dialog mounted in an OS window of its own, whose widgets the main window's pass records after
+/// the dialog's show returned. Pass the mount `WindowHost::viewport_of` resolved; ROOT keeps
+/// [`register_response`]'s behavior, so a host where no viewport mounts (headless, web, a
+/// layer-fallback dialog) is byte-identical.
+pub(crate) fn register_response_in(viewport: egui::ViewportId, id: impl Into<String>, rect: Rect, response: &egui::Response) {
+    let hit = WidgetHit { id: response.id, layer_id: response.layer_id, interact_rect: response.interact_rect, enabled: response.enabled() };
+    register_hit_in(viewport, &response.ctx, id, rect, hit);
+}
+
 /// [`register_response`] from a recorded [`WidgetHit`] and the context to publish in, for a caller that holds no
 /// `egui::Response` (a stored one would keep its `Context` alive from the context's own memory).
 pub(crate) fn register_hit(ctx: &egui::Context, id: impl Into<String>, rect: Rect, hit: WidgetHit) {
+    register_hit_in(ctx.viewport_id(), ctx, id, rect, hit);
+}
+
+/// [`register_hit`] publishing in `viewport`'s registry rather than the caller's — for a dialog
+/// mounted in an OS window of its own, whose widgets the main window's pass records after the
+/// dialog's show returned. ROOT keeps the main window's registry, as [`register_hit`] does.
+pub(crate) fn register_hit_in(viewport: egui::ViewportId, ctx: &egui::Context, id: impl Into<String>, rect: Rect, hit: WidgetHit) {
     let id = id.into();
-    with_registry(ctx, |registry| {
+    with_registry_in(viewport, ctx, |registry| {
         registry.rects.push((id.clone(), rect));
         registry.hits.push((id, hit));
     });

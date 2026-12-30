@@ -120,6 +120,13 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
                 );
             });
         });
+        // Register in the window the dialog mounted in, when it mounted one (viewport_of resolves
+        // now that every dialog registers .id(dialog_id(&dlg))); headless and layer-fallback hosts
+        // resolve none and keep the caller's registry, byte-identical to register_response.
+        // Computed before the loop below, whose `let id` shadows this dialog id.
+        let window_viewport = craft::ui::runtime::windows::WindowHost::of(ctx)
+            .viewport_of(id)
+            .unwrap_or(ctx.viewport_id());
         // Keep existing automation ids, but derive their hit areas from the framework's actual
         // accessible footer buttons, never guessed coordinates or invisible surrogate controls.
         if let Some(record) = record {
@@ -140,13 +147,18 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
                     response.id = element.id;
                     response.rect = rect;
                     response.interact_rect = rect;
-                    crate::widgets::register_response(id, rect, &response);
+                    crate::widgets::register_response_in(window_viewport, id, rect, &response);
                 }
             }
         }
     });
     let Some(output) = output else { return };
-    crate::widgets::register_response("dialog:window", output.response.rect, &output.response);
+    // Same mount-window resolution as the footer buttons above; the outer dialog id is visible
+    // again now that the element loop's shadowing binding has ended.
+    let window_viewport = craft::ui::runtime::windows::WindowHost::of(ctx)
+        .viewport_of(id)
+        .unwrap_or(ctx.viewport_id());
+    crate::widgets::register_response_in(window_viewport, "dialog:window", output.response.rect, &output.response);
     ctx.memory_mut(|memory| memory.set_modal_layer(output.response.layer_id));
     if !own_window
         && !popup_was_open
