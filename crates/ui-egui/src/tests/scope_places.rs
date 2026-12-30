@@ -355,9 +355,23 @@ fn the_settings_menu_moves_a_scope_from_the_keyboard_and_says_so() {
     assert!(workspace.layout().floating.iter().any(|window| window.contains(&Panel::Vectorscope)), "moved to a floating window");
     let toast = h.app.ui.toast.as_ref().map(|t| t.0.clone()).unwrap_or_default();
     assert_eq!(toast, "Vectorscope floating", "the move is announced");
-    let panel = rect(&h, "panel:vectorscope");
     let focus = focused(&h).expect("the focus is not dropped");
-    assert!(h.app.widget_hits.iter().any(|(_, hit)| hit.id == focus && panel.intersects(hit.interact_rect)), "the focus followed the scope");
+    // Upstream 3f4d207e41 (focus::Initial::KeyboardControl): a floating group that appears while a
+    // control has the keyboard takes the focus onto the first control of its body — here the
+    // group's tab strip above the panel body — so the focus no longer sits inside the panel's own
+    // rect. The intent is unchanged: the focus followed the scope into the floating window that
+    // now holds it.
+    let index = workspace
+        .layout()
+        .floating
+        .iter()
+        .position(|window| window.contains(&Panel::Vectorscope))
+        .expect("a floating scope");
+    let chain = format!("{focus:?}");
+    assert!(
+        chain.contains(&format!("(\"floating\", {index})")),
+        "the focus followed the scope into its floating window: {chain}"
+    );
 }
 
 #[test]
