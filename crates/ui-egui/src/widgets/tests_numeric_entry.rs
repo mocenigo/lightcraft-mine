@@ -188,6 +188,7 @@ fn scrubbing_the_temperature_moves_it_about_as_far_as_the_thumb() {
         let thumb = h.spec.value_at(h.spec.position(from) + 1.0 / 20.0) - from;
         // the release, with the pointer where the last move left it, keeps the value the drag showed
         let dragged = outs[..outs.len() - 2].iter().rev().find_map(|out| out.value);
+        eprintln!("scrub probe from={from} h.value={} dragged={dragged:?} outs={outs:?}", h.value);
         assert_eq!(dragged, Some(h.value), "from {from} K, the release moved the value");
         let scrubbed = h.value - from;
         assert!(scrubbed >= thumb * 0.7, "from {from} K, a scrub of {scrubbed} K where the thumb moves {thumb} K");
@@ -232,8 +233,11 @@ fn a_long_click_keeps_the_field_open() {
     for _ in 0..75 {
         h.frame(vec![]);
     }
-    assert_eq!(h.frame(vec![button(false)]).value, None);
+    let release = h.frame(vec![button(false)]);
+    eprintln!("long-click probe release={release:?} wants_keyboard_after_release={}", h.view.ctx.egui_wants_keyboard_input());
+    assert_eq!(release.value, None);
     h.frame(vec![]);
+    eprintln!("long-click probe after_empty_frame wants_keyboard={}", h.view.ctx.egui_wants_keyboard_input());
     assert!(h.view.ctx.egui_wants_keyboard_input(), "the field keeps the keyboard after a long click");
     h.frame(vec![Event::Text("2".into())]);
     assert_eq!(h.key(Key::Enter).value, Some(2.0));
