@@ -164,7 +164,7 @@ fn a_screenshot_that_cannot_read_the_gpu_render_back_fails() {
     h.app.headless_host = false;
     let ctx = h.view.ctx.clone();
     let (reply, answer) = std::sync::mpsc::channel();
-    h.app.admit_shot(&ctx, None, true, reply).unwrap();
+    h.app.admit_shot_in(&ctx, None, true, egui::ViewportId::ROOT, reply).unwrap();
     for shot in &mut h.app.pending_screenshots {
         (shot.admitted_passes, shot.not_before_ms, shot.force_ms) = (0, 0.0, 0.0);
     }

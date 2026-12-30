@@ -181,12 +181,12 @@ fn capture_admission_bounds_count_and_bytes_before_issue() {
     app.last_shot_geometry = Some(geometry(100.0, 100.0));
     for _ in 0..MAX_PENDING_SHOTS {
         let (tx, _rx) = reply_channel();
-        app.admit_shot(&ctx, None, false, tx).expect("admission within all limits");
+        app.admit_shot_in(&ctx, None, false, egui::ViewportId::ROOT, tx).expect("admission within all limits");
     }
     let per_image = shot_bytes_for(100, 100);
     assert_eq!(app.shot_bytes, MAX_PENDING_SHOTS * per_image);
     let (tx, _rx) = reply_channel();
-    assert!(app.admit_shot(&ctx, None, false, tx).is_err(), "a fifth request is refused before issue");
+    assert!(app.admit_shot_in(&ctx, None, false, egui::ViewportId::ROOT, tx).is_err(), "a fifth request is refused before issue");
     // The count gate runs before geometry admission. Free the four slots so the next check reaches
     // the byte branch instead of answering the count error again.
     app.pending_screenshots.clear();
@@ -197,7 +197,7 @@ fn capture_admission_bounds_count_and_bytes_before_issue() {
     let before = app.shot_bytes;
     app.last_shot_geometry = Some(geometry(16_384.0, 2_049.0));
     let (tx, _rx) = reply_channel();
-    let error = app.admit_shot(&ctx, None, false, tx).expect_err("128 MiB + one row is over the per-image cap");
+    let error = app.admit_shot_in(&ctx, None, false, egui::ViewportId::ROOT, tx).expect_err("128 MiB + one row is over the per-image cap");
     assert!(error.contains("134283264"), "the error names the image size: {error}");
     assert!(error.contains("134217728"), "the error names the per-image cap: {error}");
     assert_eq!(app.shot_bytes, before, "a refused request reserves no bytes");
@@ -208,10 +208,10 @@ fn capture_admission_bounds_count_and_bytes_before_issue() {
     app.last_shot_geometry = Some(geometry(5000.0, 5000.0));
     for _ in 0..2 {
         let (tx, _rx) = reply_channel();
-        app.admit_shot(&ctx, None, false, tx).expect("100 MB is under the per-image cap");
+        app.admit_shot_in(&ctx, None, false, egui::ViewportId::ROOT, tx).expect("100 MB is under the per-image cap");
     }
     let (tx, _rx) = reply_channel();
-    assert!(app.admit_shot(&ctx, None, false, tx).is_err(), "the aggregate budget bounds a third image");
+    assert!(app.admit_shot_in(&ctx, None, false, egui::ViewportId::ROOT, tx).is_err(), "the aggregate budget bounds a third image");
     assert_eq!(app.shot_bytes, 200_000_000);
 }
 
@@ -221,13 +221,13 @@ fn texture_limit_and_missing_surface_have_distinct_admission_errors() {
     app.max_texture_side = 1024;
     app.last_shot_geometry = Some(geometry(1200.0, 100.0));
     let (tx, _rx) = reply_channel();
-    let error = app.admit_shot(&ctx, None, false, tx).expect_err("wider than the host's texture limit");
+    let error = app.admit_shot_in(&ctx, None, false, egui::ViewportId::ROOT, tx).expect_err("wider than the host's texture limit");
     assert!(error.contains("1200×100") && error.contains("1024"), "the error names the surface and the host limit: {error}");
     assert_eq!(app.shot_bytes, 0);
 
     app.last_shot_geometry = Some(geometry(0.0, 0.0));
     let (tx, _rx) = reply_channel();
-    let error = app.admit_shot(&ctx, None, false, tx).expect_err("no laid-out surface");
+    let error = app.admit_shot_in(&ctx, None, false, egui::ViewportId::ROOT, tx).expect_err("no laid-out surface");
     assert!(error.contains("no usable surface size"), "the error names the missing layout, not the texture limit: {error}");
     assert_eq!(app.shot_bytes, 0);
 }
@@ -240,7 +240,7 @@ fn stale_geometry_completion_is_rejected_before_any_write() {
     let issued = ShotGeometry { epoch: 7, ..geometry(100.0, 100.0) };
     app.last_shot_geometry = Some(issued);
     let target = app.session.pin_write_target(&path.to_string_lossy()).expect("pin the path");
-    app.admit_shot(&ctx, Some(target), false, tx).expect("admitted");
+    app.admit_shot_in(&ctx, Some(target), false, egui::ViewportId::ROOT, tx).expect("admitted");
     let library = app.shot_document_generation();
     let callback = {
         let shot = app.pending_screenshots.last_mut().expect("pending");
@@ -268,7 +268,7 @@ fn a_completed_capture_writes_once_and_releases_its_reservation() {
     let (tx, rx) = reply_channel();
     app.last_shot_geometry = Some(geometry(100.0, 100.0));
     let target = app.session.pin_write_target(&path.to_string_lossy()).expect("pin the path");
-    app.admit_shot(&ctx, Some(target), false, tx).expect("admitted");
+    app.admit_shot_in(&ctx, Some(target), false, egui::ViewportId::ROOT, tx).expect("admitted");
     let issued = geometry(100.0, 100.0);
     let generation = app.shot_document_generation();
     let callback = {
@@ -304,7 +304,7 @@ fn a_capture_completed_after_a_catalog_edit_is_still_written() {
     let (tx, rx) = reply_channel();
     app.last_shot_geometry = Some(geometry(100.0, 100.0));
     let target = app.session.pin_write_target(&path.to_string_lossy()).expect("pin the path");
-    app.admit_shot(&ctx, Some(target), false, tx).expect("admitted");
+    app.admit_shot_in(&ctx, Some(target), false, egui::ViewportId::ROOT, tx).expect("admitted");
     let generation = app.shot_document_generation();
     let issued = geometry(100.0, 100.0);
     let callback = {
@@ -331,7 +331,7 @@ fn headless_capture_finishes_once_and_releases_only_its_reservation() {
         let (tx, rx) = reply_channel();
         app.last_shot_geometry = Some(geometry(100.0, 100.0));
         let target = app.session.pin_write_target(&path.to_string_lossy()).expect("pin path");
-        app.admit_shot(&ctx, Some(target), true, tx).expect("admit");
+        app.admit_shot_in(&ctx, Some(target), true, egui::ViewportId::ROOT, tx).expect("admit");
         let mut shot = app.pending_screenshots.pop().expect("pending shot");
         let mut image = egui::ColorImage::filled([200, 200], egui::Color32::WHITE);
         let other_reservations = if case == "aggregate-cap" { crate::MAX_SHOT_TOTAL_BYTES - shot.reserved } else { 0 };
@@ -370,7 +370,7 @@ fn an_image_larger_than_its_reservation_is_grown_and_written() {
     let (tx, rx) = reply_channel();
     app.last_shot_geometry = Some(geometry(100.0, 100.0));
     let target = app.session.pin_write_target(&path.to_string_lossy()).expect("pin the path");
-    app.admit_shot(&ctx, Some(target), false, tx).expect("admitted");
+    app.admit_shot_in(&ctx, Some(target), false, egui::ViewportId::ROOT, tx).expect("admitted");
     let issued = geometry(100.0, 100.0);
     let generation = app.shot_document_generation();
     let callback = {
@@ -395,7 +395,7 @@ fn a_surface_that_grew_past_the_per_image_cap_is_refused_by_issue() {
     app.fonts_ready = true;
     app.last_shot_geometry = Some(geometry(5000.0, 5000.0));
     let (tx, rx) = reply_channel();
-    app.admit_shot(&ctx, None, false, tx).expect("100 MB is admitted");
+    app.admit_shot_in(&ctx, None, false, egui::ViewportId::ROOT, tx).expect("100 MB is admitted");
     app.set_simulated_clock(Some(1.0));
     app.ui_passes = 6;
     // The window grew after admission: 7000² × 4 = 196 MB, over the 128 MiB per-image cap.
@@ -416,7 +416,7 @@ fn timeout_replies_once_and_a_late_callback_is_inert() {
     app.set_simulated_clock(Some(0.0));
     app.last_shot_geometry = Some(geometry(100.0, 100.0));
     let (tx, rx) = reply_channel();
-    app.admit_shot(&ctx, None, false, tx).expect("admitted");
+    app.admit_shot_in(&ctx, None, false, egui::ViewportId::ROOT, tx).expect("admitted");
     let issued = geometry(100.0, 100.0);
     let generation = app.shot_document_generation();
     let callback = {
@@ -445,6 +445,7 @@ fn a_busy_renderer_cannot_turn_a_settled_capture_into_a_timeout() {
         target: None,
         reply: tx,
         headless: false,
+        viewport: egui::ViewportId::ROOT,
         admitted_passes: 3,
         not_before_ms: 120.0,
         force_ms: 3000.0,
@@ -471,7 +472,7 @@ fn a_silent_compositor_falls_back_to_the_headless_capture_once() {
     app.last_shot_geometry = Some(geometry(160.0, 100.0));
     app.ui_passes = 6;
     let (tx, rx) = reply_channel();
-    app.admit_shot(&ctx, None, false, tx).expect("a windowed request is admitted");
+    app.admit_shot_in(&ctx, None, false, egui::ViewportId::ROOT, tx).expect("a windowed request is admitted");
     let issued = geometry(160.0, 100.0);
     let generation = app.shot_document_generation();
     let callback = {
@@ -503,7 +504,7 @@ fn a_busy_renderer_still_answers_a_headless_capture_at_the_forced_instant() {
     app.last_shot_geometry = Some(geometry(160.0, 100.0));
     app.ui_passes = 10;
     let (tx, rx) = reply_channel();
-    app.admit_shot(&ctx, None, true, tx).expect("a headless request is admitted");
+    app.admit_shot_in(&ctx, None, true, egui::ViewportId::ROOT, tx).expect("a headless request is admitted");
     app.ui_passes = 13;
     app.renderer.force_in_flight_for_test(1);
     app.set_simulated_clock(Some(1.0));
@@ -754,7 +755,7 @@ fn a_new_file_at_an_absent_screenshot_path_survives() {
     let (tx, rx) = reply_channel();
     let target = app.session.pin_write_target(&path.to_string_lossy()).expect("the path is free");
     assert!(target.was_absent());
-    app.admit_shot(&ctx, Some(target), false, tx).expect("admitted");
+    app.admit_shot_in(&ctx, Some(target), false, egui::ViewportId::ROOT, tx).expect("admitted");
     // A photo (or any other file) appears at the path while the capture is queued.
     std::fs::write(&path, b"new original").expect("created while queued");
     complete_admitted(&ctx, &mut app, egui::ColorImage::filled([2, 2], egui::Color32::WHITE));
@@ -777,7 +778,7 @@ fn an_absent_screenshot_path_that_becomes_a_hard_link_to_an_original_survives() 
     app.last_shot_geometry = Some(geometry(100.0, 100.0));
     let (tx, rx) = reply_channel();
     let target = app.session.pin_write_target(&path.to_string_lossy()).expect("the path is free");
-    app.admit_shot(&ctx, Some(target), false, tx).expect("admitted");
+    app.admit_shot_in(&ctx, Some(target), false, egui::ViewportId::ROOT, tx).expect("admitted");
     std::fs::hard_link(&original, &path).expect("an imported hard link appears while queued");
     complete_admitted(&ctx, &mut app, egui::ColorImage::filled([2, 2], egui::Color32::WHITE));
     let reply = rx.try_recv().expect("one reply");
@@ -798,7 +799,7 @@ fn an_existing_allowed_screenshot_file_is_still_overwritten() {
     let (tx, rx) = reply_channel();
     let target = app.session.pin_write_target(&path.to_string_lossy()).expect("ordinary existing file");
     assert!(!target.was_absent());
-    app.admit_shot(&ctx, Some(target), false, tx).expect("admitted");
+    app.admit_shot_in(&ctx, Some(target), false, egui::ViewportId::ROOT, tx).expect("admitted");
     complete_admitted(&ctx, &mut app, egui::ColorImage::filled([2, 2], egui::Color32::WHITE));
     let reply = rx.try_recv().expect("one reply");
     assert_eq!(reply["ok"], true, "{reply}");
@@ -826,7 +827,7 @@ fn a_screenshot_parent_retargeted_while_queued_is_not_written() {
     let target = app.session.pin_write_target(&path.to_string_lossy()).expect("free path through a folder link");
     assert!(target.was_absent());
     assert!(app.session.revalidate_write_target(&target).is_ok(), "an unchanged folder link is a valid destination");
-    app.admit_shot(&ctx, Some(target), false, tx).expect("admitted");
+    app.admit_shot_in(&ctx, Some(target), false, egui::ViewportId::ROOT, tx).expect("admitted");
 
     // The path's spelling is unchanged, but it now resolves to another folder while the real
     // capture is pending. Re-checking only the saved resolved folder would allow this write.
@@ -859,7 +860,7 @@ fn an_existing_screenshot_target_replaced_while_queued_is_not_overwritten() {
     app.last_shot_geometry = Some(geometry(100.0, 100.0));
     let (tx, rx) = reply_channel();
     let target = app.session.pin_write_target(&path.to_string_lossy()).expect("ordinary existing file");
-    app.admit_shot(&ctx, Some(target), false, tx).expect("admitted");
+    app.admit_shot_in(&ctx, Some(target), false, egui::ViewportId::ROOT, tx).expect("admitted");
     // Keep the admitted inode alive, then replace the directory entry with a different file.
     std::fs::hard_link(&path, &keep).expect("keep the admitted inode");
     std::fs::write(&other, b"new file").expect("new file");
@@ -2177,6 +2178,7 @@ fn queued_shot(sent_at_ms: Option<f64>) -> PendingShot {
         target: None,
         reply: tx,
         headless: false,
+        viewport: egui::ViewportId::ROOT,
         admitted_passes: 0,
         not_before_ms: 0.0,
         force_ms: 0.0,

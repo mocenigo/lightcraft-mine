@@ -93,20 +93,11 @@ impl LightcraftApp {
         self.shot_bytes = self.shot_bytes.saturating_sub(bytes);
     }
 
-    /// Admit a `ui.screenshot` request against the bounded capture budget. Nothing is written and
-    /// no capture is issued here: [`Self::issue_screenshots`] waits for a settled, nondiscarded UI
-    /// pass and a fresh geometry generation.
-    pub(crate) fn admit_shot(
-        &mut self,
-        ctx: &egui::Context,
-        target: Option<lightcraft_engine::originals::WriteTarget>,
-        headless: bool,
-        reply: Sender<ControlResponse>,
-    ) -> Result<(), String> {
-        self.admit_shot_in(ctx, target, headless, egui::ViewportId::ROOT, reply)
-    }
-
-    /// [`Self::admit_shot`] for another window's capture (the `window` param of `ui.screenshot`).
+    /// Admit a `ui.screenshot` request against the bounded capture budget, for the window
+    /// `viewport` names: ROOT for the main window, another viewport for the `window` param of
+    /// `ui.screenshot`. Nothing is written and no capture is issued here:
+    /// [`Self::issue_screenshots`] waits for a settled, nondiscarded UI pass and a fresh geometry
+    /// generation.
     pub(crate) fn admit_shot_in(
         &mut self,
         ctx: &egui::Context,
