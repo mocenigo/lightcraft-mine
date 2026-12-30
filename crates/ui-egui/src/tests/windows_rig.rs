@@ -113,8 +113,8 @@ fn a_dialog_mounts_a_window_of_its_own_in_the_rig() {
 
 /// Sends one control request the way Headless::send does (headless.rs:670) and runs rig frames
 /// until it is answered, the way Headless::request loops (headless.rs:678-690).
-fn control_request(windows: &Windows, app: &mut LightcraftApp, tx: &std::sync::mpsc::Sender<crate::ControlRequest>, method: &str) -> serde_json::Value {
-    let (req, rx) = crate::ControlRequest::new(method, serde_json::json!({}));
+fn control_request(windows: &Windows, app: &mut LightcraftApp, tx: &std::sync::mpsc::Sender<crate::ControlRequest>, method: &str, params: serde_json::Value) -> serde_json::Value {
+    let (req, rx) = crate::ControlRequest::new(method, params);
     assert!(tx.send(req).is_ok(), "control channel open");
     let start = std::time::Instant::now();
     loop {
@@ -136,6 +136,55 @@ fn the_control_channel_answers_in_the_rig() {
     app.install_framework(&windows.ctx);
     // A read-only method answers from drain_control inside logic (app/control.rs:10, control.rs:805),
     // so the request/reply plumbing is proven here without any input routing (increment 7).
-    let reply = control_request(&windows, &mut app, &tx, "ui.inspect");
+    let reply = control_request(&windows, &mut app, &tx, "ui.inspect", serde_json::json!({}));
     assert_eq!(reply["ok"], true, "ui.inspect answered: {reply}");
+}
+
+#[test]
+fn a_click_into_the_dialog_window_reaches_the_dialogs_own_pass() {
+    let windows = Windows::new();
+    crate::theme::install_fonts(&windows.ctx);
+    crate::theme::apply(&windows.ctx);
+    let (tx, rx) = std::sync::mpsc::channel::<crate::ControlRequest>();
+    let mut app = LightcraftApp::new(lightcraft_engine::Session::with_demo(), Services::default()).with_control(rx);
+    app.install_framework(&windows.ctx);
+    // WhatsNew takes the generic path, so its mount registers under dialog_id(&dlg) (inc5) and its
+    // footer Close button registers as "button:dialogOk" in the dialog window's own registry: footer
+    // buttons are registered from inside the component's show (dialogs.rs:418), which for a viewport
+    // mount runs in the dialog window's pass. WhatsNew is informational (dialogs/frame.rs:209), so
+    // Close is its only footer button, named button:dialogOk and enabled (dialogs.rs:461-485,
+    // :1193-1203, :1241).
+    app.ui.dialog = Some(crate::state::Dialog::WhatsNew);
+    let id = crate::dialogs::dialog_id(&crate::state::Dialog::WhatsNew);
+    let expected = egui::ViewportId::from_hash_of(id);
+    let host = craft::ui::runtime::windows::WindowHost::of(&windows.ctx);
+    for _ in 0..5 {
+        app_pass(&windows, &mut app);
+        if host.viewport_of(id) == Some(expected) {
+            break;
+        }
+    }
+    assert_eq!(host.viewport_of(id), Some(expected), "the dialog mounted a window of its own");
+    // target_viewport requires is_open (control.rs:1293), which the rig reports one frame after the
+    // mount (inc5): one more frame before the request is admitted.
+    app_pass(&windows, &mut app);
+    assert!(host.is_open(expected), "the dialog's window is open");
+    // Pointer-based end-to-end: the click is injected into the dialog window's own lane
+    // (control.rs:1323 inject_into_window), its geometry resolved against that window's own
+    // registrations (widget_rect_in), and replied once that window's pass consumed the steps
+    // (app/control.rs:528 reply_injected_gestures).
+    let reply = control_request(
+        &windows,
+        &mut app,
+        &tx,
+        "ui.clickWidget",
+        serde_json::json!({ "window": "dialog", "id": "button:dialogOk" }),
+    );
+    assert_eq!(reply["ok"], true, "the click into the dialog window was delivered: {reply}");
+    assert!(!reply["result"]["rect"].is_null(), "the reply carries the rect resolved in that window: {reply}");
+    // The Close button fired in the dialog's own pass, so the app closed the dialog...
+    assert!(app.ui.dialog.is_none(), "the dialog's Close button was pressed in its own window");
+    // ...and the main window's synthetic queue was never used: the input went through the
+    // framework's per-viewport lane, not the ROOT path.
+    assert!(app.synthetic.is_empty(), "the ROOT synthetic queue was never used");
 }
