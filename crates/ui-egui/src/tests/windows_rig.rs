@@ -36,3 +36,33 @@ fn the_app_framework_installs_into_the_rigs_context() {
     let again = app.try_install_framework(&windows.ctx);
     assert!(again.is_ok(), "the install is idempotent: {again:?}");
 }
+
+/// One rig frame driving the app the way Headless::step's closure does (headless.rs:478-483):
+/// the panel reset, then logic and the UI pass. Returns what the frame sent out.
+fn app_pass(windows: &Windows, app: &mut LightcraftApp) -> craft_ui_test_kit::windows::Out {
+    windows.frame(vec![], vec![], |ui| {
+        crate::panels::left::reset_local_listing_pending(ui.ctx());
+        app.logic(ui.ctx());
+        app.ui(ui);
+    })
+}
+
+#[test]
+fn the_app_draws_its_second_frame_in_the_rig() {
+    // HeadlessView::new installs LightCraft's fonts and theme on its fresh context
+    // (headless.rs:115-118); the rig's context needs the same before the app's first pass.
+    let windows = Windows::new();
+    crate::theme::install_fonts(&windows.ctx);
+    crate::theme::apply(&windows.ctx);
+    let mut app = LightcraftApp::new(lightcraft_engine::Session::with_demo(), Services::default());
+    app.install_framework(&windows.ctx);
+    // ensure_fonts (frame.rs:35) installs the UI fonts on its first call and marks fonts_ready
+    // only from its second (frame.rs:64); app.ui draws nothing until then (app.rs:1647), so the
+    // first frame primes and the second draws.
+    app_pass(&windows, &mut app);
+    assert!(!app.fonts_ready, "the first pass primes the fonts");
+    let out = app_pass(&windows, &mut app);
+    assert!(app.fonts_ready, "the second pass marks the fonts ready");
+    let painted = out.shapes.iter().any(|(id, shapes)| *id == egui::ViewportId::ROOT && !shapes.is_empty());
+    assert!(painted, "the app painted the main window");
+}
