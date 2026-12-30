@@ -13,7 +13,7 @@ repository = "https://github.com/storytold/lightcraft"
 craft-cms-profile = { package = "craft-cms", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "a2f8540811febcc8674fb280d5d493e4ed6822b0" }
 craft-plist = { version = "0.1.0", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "a2f8540811febcc8674fb280d5d493e4ed6822b0" }
 craft-pdf-print = { package = "craft-pdf", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "a2f8540811febcc8674fb280d5d493e4ed6822b0", default-features = false, features = ["write-raster"] }
-craft = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "a2f8540811febcc8674fb280d5d493e4ed6822b0", default-features = false, features = ["ui", "window", "keymap"] }
+craft = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "a2f8540811febcc8674fb280d5d493e4ed6822b0", default-features = false, features = ["ui", "window", "keymap", "keymap-egui"] }
 craft-fonts-build = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "a2f8540811febcc8674fb280d5d493e4ed6822b0" }
 craft-docpath = { version = "0.1.0", git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "a2f8540811febcc8674fb280d5d493e4ed6822b0" }
 # Locale sorting for names people see (the Folders tree), on ICU4X collation data it embeds

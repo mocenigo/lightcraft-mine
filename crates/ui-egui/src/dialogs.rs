@@ -209,7 +209,7 @@ fn welcome_body(app: &LightcraftApp, ui: &mut egui::Ui, t: &Tokens, page: &mut u
 
 /// The framework dialog of each kind of dialog: its id names its layer, its placement and its footer, so the
 /// keyboard's place doesn't carry from a dialog to the one it opens. Each Keyword caller keeps its own, as before.
-fn dialog_id(dialog: &Dialog) -> egui::Id {
+pub(crate) fn dialog_id(dialog: &Dialog) -> egui::Id {
     let keyword_caller = match dialog {
         Dialog::KeywordTag { editing, parent, .. } => Some((editing.clone(), parent.clone())),
         _ => None,

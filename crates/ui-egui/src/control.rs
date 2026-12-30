@@ -18,6 +18,10 @@
 //! - `ui.pointer {events: [{kind: down|drag|up, x, y}], space: "image"}`: gestures in normalized
 //!   image coordinates (brush strokes, crop handles…) — mapped to screen and injected as real input
 //! - `ui.key {key, shift?, alt?, cmd?}` / `ui.text {text}` / `ui.scroll {dx, dy, source?, unit?, phase?}`
+//! - `window` on those input methods: `"root"` (the default, the main window) or `"dialog"` (the
+//!   open dialog's own OS window). Routing into another window is not wired yet: a non-root
+//!   `window` is resolved and validated, then refused with a reason rather than silently
+//!   delivered to the main window.
 //! - `ui.set {view?, panel?, filmstrip?, leftPanel?, zoom?, …}` / `ui.dialog.confirm|cancel`
 //! - `ui.screenshot {path?, headless?}` (headless: CPU-rendered, no compositor needed), `ui.resize {width, height}`, `ui.render {id?, size?, path?}`, `app.quit`
 
@@ -1215,6 +1219,32 @@ pub(crate) enum PasteDispatch {
     OwnOutput(bool),
 }
 
+/// The viewport a control request's `window` param names: `"root"` (also when the param is
+/// absent) is the main window; `"dialog"` is the open dialog's own OS window, resolved from the
+/// container id the app mounts the dialog with ([`crate::dialogs::dialog_id`]) and checked open
+/// this pass. Any other value, a `"dialog"` with no dialog open, or a dialog showing on its
+/// layer in the main window (a headless or web host, a full-screen main window, or the per-OS
+/// window policy) is refused with a reason.
+fn target_viewport(app: &LightcraftApp, ctx: &egui::Context, method: &str, p: &Value) -> Result<egui::ViewportId, String> {
+    let host = craft::ui::runtime::windows::WindowHost::of(ctx);
+    match p.get("window").and_then(Value::as_str) {
+        None | Some("root") => Ok(egui::ViewportId::ROOT),
+        Some("dialog") => {
+            let Some(dialog) = &app.ui.dialog else {
+                return Err(format!("{method}: `window`: \"dialog\" names the open dialog, but no dialog is open"));
+            };
+            match host.viewport_of(crate::dialogs::dialog_id(dialog)) {
+                Some(viewport) if host.is_open(viewport) => Ok(viewport),
+                Some(_) => Err(format!("{method}: `window`: the open dialog's window is not open this pass")),
+                None => Err(format!(
+                    "{method}: `window`: the open dialog shows in the main window, not in a window of its own (a headless or web host, a full-screen main window, or the window policy keeps it on its layer)"
+                )),
+            }
+        }
+        Some(other) => Err(format!("{method}: `window`: unknown window {other:?}; accepted values are \"root\" and \"dialog\"")),
+    }
+}
+
 /// Resolve one queued synthetic-input control request against the **current** layout.
 ///
 /// Called by the app only after a completed UI pass newer than admission (plan §4.5). Widget rects
@@ -1235,6 +1265,14 @@ pub(crate) fn gesture_events_at(
     paste: PasteDispatch,
 ) -> Result<GestureOutcome, String> {
     check_gesture_numbers(method, p)?;
+    // `window` names the window the input goes to. Routing into a window of its own is not
+    // wired yet, so a non-root target is refused with a reason here — after its resolution was
+    // validated — instead of being silently delivered to the main window.
+    if target_viewport(app, ctx, method, p)? != egui::ViewportId::ROOT {
+        return Err(format!(
+            "{method}: `window`: input into a dialog's own window is not wired yet; the request was validated but no input was injected"
+        ));
+    }
     let s = |k: &str| p.get(k).and_then(Value::as_str);
     let f = |k: &str| p.get(k).and_then(Value::as_f64);
     match method {
