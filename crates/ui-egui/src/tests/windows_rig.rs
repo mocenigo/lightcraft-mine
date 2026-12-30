@@ -110,3 +110,32 @@ fn a_dialog_mounts_a_window_of_its_own_in_the_rig() {
         "the dialog's window ran a pass of its own"
     );
 }
+
+/// Sends one control request the way Headless::send does (headless.rs:670) and runs rig frames
+/// until it is answered, the way Headless::request loops (headless.rs:678-690).
+fn control_request(windows: &Windows, app: &mut LightcraftApp, tx: &std::sync::mpsc::Sender<crate::ControlRequest>, method: &str) -> serde_json::Value {
+    let (req, rx) = crate::ControlRequest::new(method, serde_json::json!({}));
+    assert!(tx.send(req).is_ok(), "control channel open");
+    let start = std::time::Instant::now();
+    loop {
+        app_pass(windows, app);
+        if let Ok(reply) = rx.try_recv() {
+            return reply;
+        }
+        assert!(start.elapsed() < std::time::Duration::from_secs(10), "control request {method} is answered");
+    }
+}
+
+#[test]
+fn the_control_channel_answers_in_the_rig() {
+    let windows = Windows::new();
+    crate::theme::install_fonts(&windows.ctx);
+    crate::theme::apply(&windows.ctx);
+    let (tx, rx) = std::sync::mpsc::channel::<crate::ControlRequest>();
+    let mut app = LightcraftApp::new(lightcraft_engine::Session::with_demo(), Services::default()).with_control(rx);
+    app.install_framework(&windows.ctx);
+    // A read-only method answers from drain_control inside logic (app/control.rs:10, control.rs:805),
+    // so the request/reply plumbing is proven here without any input routing (increment 7).
+    let reply = control_request(&windows, &mut app, &tx, "ui.inspect");
+    assert_eq!(reply["ok"], true, "ui.inspect answered: {reply}");
+}
