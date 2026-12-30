@@ -357,8 +357,6 @@ fn the_settings_menu_moves_a_scope_from_the_keyboard_and_says_so() {
     assert_eq!(toast, "Vectorscope floating", "the move is announced");
     let panel = rect(&h, "panel:vectorscope");
     let focus = focused(&h).expect("the focus is not dropped");
-    eprintln!("scope probe focus={focus:?} panel={panel:?} owner={:?}", h.app.widget_hits.iter().find(|(_, hit)| hit.id == focus).map(|(name, hit)| (name, hit.interact_rect)));
-    eprintln!("scope probe hits={:?}", h.app.widget_hits.iter().map(|(name, hit)| (name.as_str(), hit.interact_rect)).collect::<Vec<_>>());
     assert!(h.app.widget_hits.iter().any(|(_, hit)| hit.id == focus && panel.intersects(hit.interact_rect)), "the focus followed the scope");
 }
 
