@@ -19,9 +19,11 @@
 //!   image coordinates (brush strokes, crop handles…) — mapped to screen and injected as real input
 //! - `ui.key {key, shift?, alt?, cmd?}` / `ui.text {text}` / `ui.scroll {dx, dy, source?, unit?, phase?}`
 //! - `window` on those input methods: `"root"` (the default, the main window) or `"dialog"` (the
-//!   open dialog's own OS window). Routing into another window is not wired yet: a non-root
-//!   `window` is resolved and validated, then refused with a reason rather than silently
-//!   delivered to the main window.
+//!   open dialog's own OS window). Input routed to another window goes through the framework's
+//!   per-viewport injection lane and is delivered on that window's own passes, in that window's
+//!   points; the reply comes once that window consumed it. Only the raw-input methods are routed
+//!   so far — widget-id gestures wait for per-viewport widget geometry, and `ui.pointer`,
+//!   `ui.clipboard`, `ui.zoom` are refused for a non-root `window` with a reason.
 //! - `ui.set {view?, panel?, filmstrip?, leftPanel?, zoom?, …}` / `ui.dialog.confirm|cancel`
 //! - `ui.screenshot {path?, headless?}` (headless: CPU-rendered, no compositor needed), `ui.resize {width, height}`, `ui.render {id?, size?, path?}`, `app.quit`
 
@@ -358,13 +360,17 @@ pub(crate) struct GestureTarget {
 pub(crate) struct GestureOutcome {
     pub result: Value,
     pub target: Option<GestureTarget>,
+    /// The viewport the input was queued for: ROOT for the app's own synthetic queue, another
+    /// window's for input injected through the framework's per-viewport lane, whose consumption
+    /// the reply waits for.
+    pub viewport: egui::ViewportId,
 }
 
 impl GestureOutcome {
     /// A gesture outcome that injected no widget-targeted events, so delivery has no geometry to
     /// re-check.
     fn done(result: Value) -> Self {
-        Self { result, target: None }
+        Self { result, target: None, viewport: egui::ViewportId::ROOT }
     }
 }
 
@@ -1245,6 +1251,111 @@ fn target_viewport(app: &LightcraftApp, ctx: &egui::Context, method: &str, p: &V
     }
 }
 
+/// Inject a control request's input into another window's own lane, through the framework's
+/// per-viewport injection (the `inject_*` methods of
+/// `craft::ui::runtime::windows::WindowHost`), which delivers
+/// each queued step on a pass of that window. Only the raw-input methods are routed so far:
+/// widget-id gestures wait for per-viewport widget geometry, and `ui.pointer`, `ui.clipboard` and
+/// `ui.zoom` are refused with a reason rather than silently delivered to the main window.
+/// Coordinates are in the target window's points. The reply is answered by
+/// [`LightcraftApp::reply_injected_gestures`](crate::LightcraftApp::reply_injected_gestures) once
+/// the target window's pass consumed the steps.
+fn inject_into_window(ctx: &egui::Context, method: &str, p: &Value, viewport: egui::ViewportId) -> Result<GestureOutcome, String> {
+    let host = craft::ui::runtime::windows::WindowHost::of(ctx);
+    let s = |k: &str| p.get(k).and_then(Value::as_str);
+    let f = |k: &str| p.get(k).and_then(Value::as_f64);
+    // The same modifier semantics as the main-window path: the request's fields read as egui
+    // modifiers, converted the way the framework converts a host's own.
+    let mods = || craft::keymap::Mods::from_egui(&modifiers(p), craft::keymap::egui::platform(ctx));
+    // As the main-window path reads it: "right" is the secondary button, anything else primary.
+    let button = || {
+        if s("button") == Some("right") {
+            craft::behavior::PointerButton::Secondary
+        } else {
+            craft::behavior::PointerButton::Primary
+        }
+    };
+    let done = || {
+        ctx.request_repaint();
+        Ok(GestureOutcome { result: Value::Null, target: None, viewport })
+    };
+    match method {
+        "ui.move" => {
+            host.inject_move(viewport, egui::pos2(f("x").unwrap_or(0.0) as f32, f("y").unwrap_or(0.0) as f32), mods(), 0.0);
+            done()
+        }
+        "ui.click" => {
+            let at = egui::pos2(f("x").unwrap_or(0.0) as f32, f("y").unwrap_or(0.0) as f32);
+            let count = p.get("count").and_then(Value::as_u64).unwrap_or(1).min(MAX_CLICKS) as u32;
+            host.inject_click(viewport, at, button(), count, mods(), false);
+            done()
+        }
+        "ui.drag" => {
+            // As the main-window path drags: the primary button, pressed at the start point and
+            // released at the end point, with the moves between them one step per pass.
+            let (from, to) = (
+                egui::pos2(f("x").unwrap_or(0.0) as f32, f("y").unwrap_or(0.0) as f32),
+                egui::pos2(f("toX").unwrap_or(0.0) as f32, f("toY").unwrap_or(0.0) as f32),
+            );
+            let steps = p.get("steps").and_then(Value::as_u64).unwrap_or(10).min(MAX_DRAG_STEPS).max(1);
+            let m = mods();
+            host.inject_click(viewport, from, craft::behavior::PointerButton::Primary, 1, m, true);
+            for i in 1..=steps {
+                let t = i as f32 / steps as f32;
+                host.inject_move(viewport, from + (to - from) * t, m, 0.0);
+            }
+            host.inject_release(viewport, Some(to), craft::ui::runtime::windows::Released::Button(craft::behavior::PointerButton::Primary));
+            done()
+        }
+        "ui.scroll" => {
+            // The wheel turns at a point of the target window: the main window's pointer state
+            // cannot name one there, so the request must give it.
+            let (Some(x), Some(y)) = (f("x"), f("y")) else {
+                return Err(format!("{method}: `x` and `y` are required when `window` names another window"));
+            };
+            if let Some(source) = s("source")
+                && source != "unknown"
+            {
+                return Err(format!("{method}: `source` is not supported into another window yet"));
+            }
+            if let Some(phase) = s("phase")
+                && phase != "move"
+            {
+                return Err(format!("{method}: `phase` is not supported into another window yet"));
+            }
+            let unit = match s("unit") {
+                None | Some("point") => egui::MouseWheelUnit::Point,
+                Some("line") => egui::MouseWheelUnit::Line,
+                Some("page") => egui::MouseWheelUnit::Page,
+                Some(other) => return Err(format!("{method}: `unit` is point, line or page, not {other:?}")),
+            };
+            let delta = egui::vec2(f("dx").unwrap_or(0.0) as f32, f("dy").unwrap_or(0.0) as f32);
+            host.inject_wheel(viewport, egui::pos2(x as f32, y as f32), delta, unit, mods());
+            done()
+        }
+        "ui.key" => {
+            let name = s("key").unwrap_or("");
+            let Some(k) = key_from(name) else { return Err(format!("{method}: unknown or missing `key`")) };
+            let Some(key) = craft::keymap::Key::from_egui(k) else {
+                return Err(format!("{method}: key `{name}` has no counterpart the framework can inject into another window"));
+            };
+            match s("action").unwrap_or("press") {
+                "press" => host.inject_key(viewport, key, mods(), false),
+                "down" => host.inject_key(viewport, key, mods(), true),
+                "up" => host.inject_release(viewport, None, craft::ui::runtime::windows::Released::Key(key)),
+                other => return Err(format!("{method}: action {other:?} (press, down or up)")),
+            }
+            done()
+        }
+        "ui.text" => {
+            let Some(text) = s("text") else { return Err(format!("{method}: `text` must be a string")) };
+            host.inject_text(viewport, text);
+            done()
+        }
+        _ => Err(format!("{method}: `window`: input into another window is not supported for this method yet")),
+    }
+}
+
 /// Resolve one queued synthetic-input control request against the **current** layout.
 ///
 /// Called by the app only after a completed UI pass newer than admission (plan §4.5). Widget rects
@@ -1265,13 +1376,12 @@ pub(crate) fn gesture_events_at(
     paste: PasteDispatch,
 ) -> Result<GestureOutcome, String> {
     check_gesture_numbers(method, p)?;
-    // `window` names the window the input goes to. Routing into a window of its own is not
-    // wired yet, so a non-root target is refused with a reason here — after its resolution was
-    // validated — instead of being silently delivered to the main window.
-    if target_viewport(app, ctx, method, p)? != egui::ViewportId::ROOT {
-        return Err(format!(
-            "{method}: `window`: input into a dialog's own window is not wired yet; the request was validated but no input was injected"
-        ));
+    // `window` names the window the input goes to. A non-root target is injected through the
+    // framework's per-viewport lane, which delivers on that window's own passes — the app's own
+    // raw_input_hook never runs for them — instead of onto the main window's synthetic queue.
+    let viewport = target_viewport(app, ctx, method, p)?;
+    if viewport != egui::ViewportId::ROOT {
+        return inject_into_window(ctx, method, p, viewport);
     }
     let s = |k: &str| p.get(k).and_then(Value::as_str);
     let f = |k: &str| p.get(k).and_then(Value::as_f64);
@@ -1319,6 +1429,7 @@ pub(crate) fn gesture_events_at(
             Ok(GestureOutcome {
                 result: json!({"rect": rect_json(r)}),
                 target: Some(GestureTarget { id: id.to_string(), rect: r, at, check_release: method == "ui.clickWidget", check_visible: hover }),
+                viewport,
             })
         }
         "ui.move" => {

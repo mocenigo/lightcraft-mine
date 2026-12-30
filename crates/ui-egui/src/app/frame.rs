@@ -323,7 +323,7 @@ impl LightcraftApp {
             ctx.request_repaint();
         }
         self.session.persist_if_dirty();
-        self.expire_gestures();
+        self.expire_gestures(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.reclaim_cold_caches_when_hidden(ctx);
         self.collect_screenshots(ctx);
@@ -613,6 +613,9 @@ impl LightcraftApp {
             self.resolve_gestures_at(ctx, &body.gestures);
             self.reply_gestures_at(body.gestures.now_ms);
         }
+        // Gestures injected into another window's own lane are answered once that window's pass
+        // consumed them, whatever branch resolved them.
+        self.reply_injected_gestures(ctx);
         if self.pointer_cleanup {
             // A canceled press may be discovered by a timeout after the synthetic queue emptied;
             // nothing else may ask for the frame that applies its cancellation.

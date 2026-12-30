@@ -720,6 +720,10 @@ struct PendingGesture {
     /// pointer state before egui's next input pass, so a refused click neither leaves the pointer
     /// down nor turns the cleanup into a click or drag.
     pressed: Option<InjectedPress>,
+    /// The viewport the input was queued for: ROOT for the app's own synthetic queue, another
+    /// window's for input injected through the framework's per-viewport lane, whose consumption
+    /// [`LightcraftApp::reply_injected_gestures`] waits for.
+    viewport: egui::ViewportId,
     result: Value,
 }
 

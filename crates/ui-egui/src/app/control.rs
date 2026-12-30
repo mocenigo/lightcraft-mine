@@ -92,6 +92,7 @@ impl LightcraftApp {
             started: false,
             target: None,
             pressed: None,
+            viewport: egui::ViewportId::ROOT,
             result: Value::Null,
         });
         ctx.request_repaint();
@@ -191,6 +192,7 @@ impl LightcraftApp {
             match outcome {
                 Ok(outcome) => {
                     gesture.target = outcome.target;
+                    gesture.viewport = outcome.viewport;
                     gesture.result = outcome.result;
                     gesture.resolved_pass = Some(facts.passes);
                     gesture.remaining_events = self.synthetic.len().saturating_sub(before);
@@ -225,7 +227,12 @@ impl LightcraftApp {
         // the queue, and gestures queued behind them are independent input that must survive.
         let mut i = 0;
         while i < self.pending_gestures.len() {
-            if self.pending_gestures[i].resolved_pass.is_none() || now <= self.pending_gestures[i].deadline_ms {
+            // A gesture injected into another window's lane is expired by `expire_gestures`, which
+            // also withdraws its steps there; this loop only owns the synthetic queue's gestures.
+            if self.pending_gestures[i].resolved_pass.is_none()
+                || self.pending_gestures[i].viewport != egui::ViewportId::ROOT
+                || now <= self.pending_gestures[i].deadline_ms
+            {
                 i += 1;
                 continue;
             }
@@ -247,6 +254,12 @@ impl LightcraftApp {
                 keep.push(gesture);
                 continue;
             };
+            if gesture.viewport != egui::ViewportId::ROOT {
+                // Injected into another window's own lane: `reply_injected_gestures` answers it
+                // once that window's pass consumed the steps.
+                keep.push(gesture);
+                continue;
+            }
             if self.ui_passes <= resolved {
                 keep.push(gesture);
                 continue;
@@ -480,7 +493,7 @@ impl LightcraftApp {
 
     /// Fail pending gestures at the monotonic deadline even when no UI pass runs (a hidden window
     /// whose paint request the host ignored). `logic` calls this every tick.
-    pub(super) fn expire_gestures(&mut self) {
+    pub(super) fn expire_gestures(&mut self, ctx: &egui::Context) {
         if self.pending_gestures.is_empty() {
             return;
         }
@@ -497,8 +510,60 @@ impl LightcraftApp {
             }
             let at_head = self.head_gesture() == Some(i);
             let gesture = self.pending_gestures.remove(i);
+            if gesture.viewport != egui::ViewportId::ROOT {
+                // Its steps sit in that window's own lane, not in the synthetic queue: withdraw
+                // them so input the client was told timed out is not delivered late.
+                craft::ui::runtime::windows::WindowHost::of(ctx).withdraw_injected(gesture.viewport);
+            }
             self.cancel_gesture_events(&gesture, at_head);
             let _ = gesture.reply.send(serde_json::json!({"ok": false, "error": format!("{} timed out before the UI consumed it", gesture.method)}));
+        }
+    }
+
+    /// Answer gestures whose input was injected into another window's own lane once that window's
+    /// pass consumed it. The framework's lanes signal consumption themselves: a step stays in
+    /// flight until a pass of its viewport has run, so an idle lane means every queued step was
+    /// delivered. A withdrawn step (its window closed, or the input was withdrawn) fails the
+    /// gesture instead of reporting a delivery that never ran.
+    pub(crate) fn reply_injected_gestures(&mut self, ctx: &egui::Context) {
+        if !self
+            .pending_gestures
+            .iter()
+            .any(|gesture| gesture.viewport != egui::ViewportId::ROOT && gesture.resolved_pass.is_some())
+        {
+            return;
+        }
+        let host = craft::ui::runtime::windows::WindowHost::of(ctx);
+        if host.take_injected_withdrawn() {
+            let mut i = 0;
+            while i < self.pending_gestures.len() {
+                if self.pending_gestures[i].viewport == egui::ViewportId::ROOT || self.pending_gestures[i].resolved_pass.is_none() {
+                    i += 1;
+                    continue;
+                }
+                let gesture = self.pending_gestures.remove(i);
+                let _ = gesture.reply.send(serde_json::json!({
+                    "ok": false,
+                    "error": format!("{} canceled: its input into the other window was withdrawn before delivery", gesture.method),
+                }));
+            }
+            return;
+        }
+        if !host.injected_idle() {
+            // A step still awaits its window's pass: keep the frames coming so a visible window
+            // delivers it; `expire_gestures` fails a window that never runs one.
+            ctx.request_repaint();
+            return;
+        }
+        let mut i = 0;
+        while i < self.pending_gestures.len() {
+            if self.pending_gestures[i].viewport == egui::ViewportId::ROOT || self.pending_gestures[i].resolved_pass.is_none() {
+                i += 1;
+                continue;
+            }
+            let mut gesture = self.pending_gestures.remove(i);
+            let result = std::mem::take(&mut gesture.result);
+            let _ = gesture.reply.send(serde_json::json!({"ok": true, "result": result}));
         }
     }
 }

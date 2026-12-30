@@ -276,7 +276,7 @@ impl LightcraftApp {
         crate::library_open::filter_raw_input(self, raw);
         // Enforce the stall deadline before injecting another event: a request that expired during
         // a long frame gap must not get one more event on the frame that resumes.
-        self.expire_gestures();
+        self.expire_gestures(ctx);
         // A canceled press is released by resetting egui's pointer state before its next input
         // pass, even while another batch is in flight or the fonts are not ready, so the pointer
         // cannot stay down. No move/release event is injected: either could start a drag or
