@@ -55,6 +55,8 @@ craft-sqlite = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = 
 # File-name templates (rename, import and export naming), moved out of crates/engine (photocraft#21758).
 craft-naming = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "a2f8540811febcc8674fb280d5d493e4ed6822b0" }
 craft-zip = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "a2f8540811febcc8674fb280d5d493e4ed6822b0" }
+# The multi-viewport frame rig (`craft_ui_test_kit::windows::Windows`) for the per-viewport input-routing tests.
+craft-ui-test-kit = { git = "https://github.com/mocenigo/craft-libs-mine.git", rev = "a2f8540811febcc8674fb280d5d493e4ed6822b0" }
 jpeg-encoder = { version = "0.7", default-features = false, features = ["std"] }
 # internal
 lightcraft-denoise-core = { path = "crates/denoise-core" }
