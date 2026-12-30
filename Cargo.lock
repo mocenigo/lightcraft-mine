@@ -1388,7 +1388,7 @@ dependencies = [
 [[package]]
 name = "craft"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-agent",
  "craft-artcraft-ui",
@@ -1427,7 +1427,7 @@ dependencies = [
 [[package]]
 name = "craft-agent"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "base64 0.23.1",
  "craft-control-protocol",
@@ -1456,7 +1456,7 @@ dependencies = [
 [[package]]
 name = "craft-appkit"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "block2 0.6.2",
  "libc",
@@ -1472,7 +1472,7 @@ dependencies = [
 [[package]]
 name = "craft-artcraft-ui"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-i18n",
@@ -1485,7 +1485,7 @@ dependencies = [
 [[package]]
 name = "craft-atomic"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "rustix 1.1.7",
  "sha2 0.10.9",
@@ -1495,7 +1495,7 @@ dependencies = [
 [[package]]
 name = "craft-audio"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-keymap",
@@ -1510,7 +1510,7 @@ dependencies = [
 [[package]]
 name = "craft-automation"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "base64 0.23.1",
  "craft-behavior",
@@ -1536,7 +1536,7 @@ dependencies = [
 [[package]]
 name = "craft-behavior"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "accesskit",
  "bitflags 2.13.2",
@@ -1555,7 +1555,7 @@ dependencies = [
 [[package]]
 name = "craft-browse"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-docpath",
@@ -1574,7 +1574,7 @@ dependencies = [
 [[package]]
 name = "craft-cloud-ui"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "egui",
 ]
@@ -1582,7 +1582,7 @@ dependencies = [
 [[package]]
 name = "craft-cms"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "md-5 0.10.6",
  "rayon",
@@ -1591,12 +1591,12 @@ dependencies = [
 [[package]]
 name = "craft-codepage"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 
 [[package]]
 name = "craft-color"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "serde",
 ]
@@ -1604,7 +1604,7 @@ dependencies = [
 [[package]]
 name = "craft-color-transform"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-cms",
  "craft-color",
@@ -1614,7 +1614,7 @@ dependencies = [
 [[package]]
 name = "craft-color-ui"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-cms",
@@ -1634,7 +1634,7 @@ dependencies = [
 [[package]]
 name = "craft-control"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-ai-agents",
  "craft-atomic",
@@ -1650,7 +1650,7 @@ dependencies = [
 [[package]]
 name = "craft-control-protocol"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-jsonrpc",
  "craft-win32",
@@ -1662,7 +1662,7 @@ dependencies = [
 [[package]]
 name = "craft-crop-geom"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "serde",
 ]
@@ -1670,7 +1670,7 @@ dependencies = [
 [[package]]
 name = "craft-crw"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "thiserror 2.0.27",
 ]
@@ -1678,7 +1678,7 @@ dependencies = [
 [[package]]
 name = "craft-dds"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "rayon",
 ]
@@ -1686,7 +1686,7 @@ dependencies = [
 [[package]]
 name = "craft-develop"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-cms",
  "craft-color",
@@ -1702,7 +1702,7 @@ dependencies = [
 [[package]]
 name = "craft-develop-model"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-crop-geom",
  "craft-metadata",
@@ -1714,7 +1714,7 @@ dependencies = [
 [[package]]
 name = "craft-dialogs"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "block2 0.6.2",
  "craft-appkit",
@@ -1742,7 +1742,7 @@ dependencies = [
 [[package]]
 name = "craft-docpath"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "serde",
 ]
@@ -1750,7 +1750,7 @@ dependencies = [
 [[package]]
 name = "craft-draw"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-color-ui",
@@ -1769,7 +1769,7 @@ dependencies = [
 [[package]]
 name = "craft-flags"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-atomic",
  "dirs",
@@ -1780,7 +1780,7 @@ dependencies = [
 [[package]]
 name = "craft-font-catalog"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-appkit",
  "craft-atomic",
@@ -1808,7 +1808,7 @@ dependencies = [
 [[package]]
 name = "craft-font-cmap"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "skrifa 0.47.0",
  "thiserror 2.0.27",
@@ -1817,7 +1817,7 @@ dependencies = [
 [[package]]
 name = "craft-font-info"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-font-cmap",
  "icu_locale_core",
@@ -1827,7 +1827,7 @@ dependencies = [
 [[package]]
 name = "craft-font-instructions"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-skrifa",
  "skrifa 0.47.0",
@@ -1836,7 +1836,7 @@ dependencies = [
 [[package]]
 name = "craft-font-manager"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-font-catalog",
@@ -1859,7 +1859,7 @@ dependencies = [
 [[package]]
 name = "craft-font-os-fontconfig"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "yeslogic-fontconfig-sys",
 ]
@@ -1867,7 +1867,7 @@ dependencies = [
 [[package]]
 name = "craft-font-os-windows"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "windows 0.62.2",
  "windows-registry",
@@ -1877,7 +1877,7 @@ dependencies = [
 [[package]]
 name = "craft-font-store"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "base64 0.22.1",
  "brotli-decompressor 5.0.3",
@@ -1910,7 +1910,7 @@ dependencies = [
 [[package]]
 name = "craft-fonts-build"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "flate2",
 ]
@@ -1918,7 +1918,7 @@ dependencies = [
 [[package]]
 name = "craft-gainmap"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "thiserror 2.0.27",
 ]
@@ -1926,7 +1926,7 @@ dependencies = [
 [[package]]
 name = "craft-geom"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "kurbo",
  "serde",
@@ -1935,7 +1935,7 @@ dependencies = [
 [[package]]
 name = "craft-gif"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "gif",
  "image",
@@ -1944,7 +1944,7 @@ dependencies = [
 [[package]]
 name = "craft-heif"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "heic-rs",
  "rayon",
@@ -1953,7 +1953,7 @@ dependencies = [
 [[package]]
 name = "craft-host"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "bitflags 2.13.2",
  "craft-i18n",
@@ -1966,7 +1966,7 @@ dependencies = [
 [[package]]
 name = "craft-http-log"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "log",
 ]
@@ -1974,12 +1974,12 @@ dependencies = [
 [[package]]
 name = "craft-http-url"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 
 [[package]]
 name = "craft-i18n"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "brotli",
  "brotli-decompressor 6.4.2",
@@ -2012,7 +2012,7 @@ dependencies = [
 [[package]]
 name = "craft-image-codecs"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "avif-serialize",
  "bytemuck",
@@ -2047,7 +2047,7 @@ dependencies = [
 [[package]]
 name = "craft-imaging"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-color",
@@ -2068,7 +2068,7 @@ dependencies = [
 [[package]]
 name = "craft-jpeg"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "rayon",
  "thiserror 2.0.27",
@@ -2077,7 +2077,7 @@ dependencies = [
 [[package]]
 name = "craft-jsonrpc"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "serde_json",
 ]
@@ -2085,7 +2085,7 @@ dependencies = [
 [[package]]
 name = "craft-jxl"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "brotli-decompressor 5.0.3",
  "craft-color",
@@ -2098,7 +2098,7 @@ dependencies = [
 [[package]]
 name = "craft-keymap"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-host",
  "craft-i18n",
@@ -2113,7 +2113,7 @@ dependencies = [
 [[package]]
 name = "craft-layers"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-i18n",
@@ -2127,7 +2127,7 @@ dependencies = [
 [[package]]
 name = "craft-mcp"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-jsonrpc",
  "serde_json",
@@ -2136,7 +2136,7 @@ dependencies = [
 [[package]]
 name = "craft-media"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "libc",
  "thiserror 2.0.27",
@@ -2145,7 +2145,7 @@ dependencies = [
 [[package]]
 name = "craft-menu"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2164,7 +2164,7 @@ dependencies = [
 [[package]]
 name = "craft-metadata"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "brotli-decompressor 6.4.2",
  "craft-tiff",
@@ -2177,7 +2177,7 @@ dependencies = [
 [[package]]
 name = "craft-mime"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-codepage",
  "encoding_rs",
@@ -2187,7 +2187,7 @@ dependencies = [
 [[package]]
 name = "craft-naming"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "serde",
 ]
@@ -2195,7 +2195,7 @@ dependencies = [
 [[package]]
 name = "craft-nightly"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "uds_windows",
  "winsafe",
@@ -2204,7 +2204,7 @@ dependencies = [
 [[package]]
 name = "craft-pages"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-keymap",
@@ -2220,7 +2220,7 @@ dependencies = [
 [[package]]
 name = "craft-pathops"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-geom",
  "kurbo",
@@ -2231,7 +2231,7 @@ dependencies = [
 [[package]]
 name = "craft-pdf"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "aes",
  "craft-stream-codecs",
@@ -2252,7 +2252,7 @@ dependencies = [
 [[package]]
 name = "craft-platform"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "async-channel",
  "async-io",
@@ -2295,7 +2295,7 @@ dependencies = [
 [[package]]
 name = "craft-plist"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "thiserror 2.0.27",
 ]
@@ -2303,7 +2303,7 @@ dependencies = [
 [[package]]
 name = "craft-plugin-ui"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-i18n",
  "craft-theme",
@@ -2315,7 +2315,7 @@ dependencies = [
 [[package]]
 name = "craft-print"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2344,7 +2344,7 @@ dependencies = [
 [[package]]
 name = "craft-psd"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "encoding_rs",
  "flate2",
@@ -2355,7 +2355,7 @@ dependencies = [
 [[package]]
 name = "craft-quit"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "dispatch2",
  "egui",
@@ -2368,7 +2368,7 @@ dependencies = [
 [[package]]
 name = "craft-raw"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-crw",
  "craft-jxl",
@@ -2387,7 +2387,7 @@ dependencies = [
 [[package]]
 name = "craft-review"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "base64 0.23.1",
  "craft-behavior",
@@ -2406,7 +2406,7 @@ dependencies = [
 [[package]]
 name = "craft-settings"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-atomic",
  "craft-host",
@@ -2425,7 +2425,7 @@ dependencies = [
 [[package]]
 name = "craft-skrifa"
 version = "0.47.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "bytemuck",
  "read-fonts 0.44.0",
@@ -2434,17 +2434,17 @@ dependencies = [
 [[package]]
 name = "craft-sniff"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 
 [[package]]
 name = "craft-sqlite"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 
 [[package]]
 name = "craft-stream-codecs"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "fax",
  "hayro-ccitt 0.3.0",
@@ -2455,7 +2455,7 @@ dependencies = [
 [[package]]
 name = "craft-svg"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-geom",
  "craft-pathops",
@@ -2473,7 +2473,7 @@ dependencies = [
 [[package]]
 name = "craft-table"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-keymap",
@@ -2485,7 +2485,7 @@ dependencies = [
 [[package]]
 name = "craft-text"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2505,7 +2505,7 @@ dependencies = [
 [[package]]
 name = "craft-texture"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "thiserror 2.0.27",
 ]
@@ -2513,7 +2513,7 @@ dependencies = [
 [[package]]
 name = "craft-theme"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "base64 0.23.1",
  "bitflags 2.13.2",
@@ -2529,7 +2529,7 @@ dependencies = [
 [[package]]
 name = "craft-theme-store"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-atomic",
  "craft-behavior",
@@ -2549,7 +2549,7 @@ dependencies = [
 [[package]]
 name = "craft-tiff"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "serde",
  "thiserror 2.0.27",
@@ -2559,7 +2559,7 @@ dependencies = [
 [[package]]
 name = "craft-time"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "serde",
  "thiserror 2.0.27",
@@ -2568,7 +2568,7 @@ dependencies = [
 [[package]]
 name = "craft-timeline"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2584,12 +2584,12 @@ dependencies = [
 [[package]]
 name = "craft-tracked"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 
 [[package]]
 name = "craft-ui"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-cloud-ui",
  "craft-ui-canvas",
@@ -2603,7 +2603,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-canvas"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-font-catalog",
@@ -2621,7 +2621,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-contract"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "accesskit",
  "craft-behavior",
@@ -2663,7 +2663,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-macros"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -2674,7 +2674,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-panels"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2692,7 +2692,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-patterns"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2715,7 +2715,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-shell"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2736,7 +2736,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-widgets"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2756,7 +2756,7 @@ dependencies = [
 [[package]]
 name = "craft-update"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "base64 0.22.1",
  "craft-host",
@@ -2789,7 +2789,7 @@ dependencies = [
 [[package]]
 name = "craft-video"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-media",
  "rav1e",
@@ -2800,7 +2800,7 @@ dependencies = [
 [[package]]
 name = "craft-win32"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "windows-sys 0.61.2",
  "winsafe",
@@ -2809,7 +2809,7 @@ dependencies = [
 [[package]]
 name = "craft-window"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "craft-appkit",
  "craft-atomic",
@@ -2843,7 +2843,7 @@ dependencies = [
 [[package]]
 name = "craft-xml"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "quick-xml 0.41.0",
  "serde",
@@ -2853,7 +2853,7 @@ dependencies = [
 [[package]]
 name = "craft-zip"
 version = "0.1.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "flate2",
  "thiserror 2.0.27",
@@ -3371,7 +3371,7 @@ dependencies = [
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 dependencies = [
  "bytemuck",
  "emath",
@@ -3405,7 +3405,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -3441,7 +3441,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 dependencies = [
  "accesskit",
  "ahash",
@@ -3460,7 +3460,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -3479,7 +3479,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -3504,7 +3504,7 @@ dependencies = [
 [[package]]
 name = "egui_extras"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 dependencies = [
  "ahash",
  "egui",
@@ -3517,7 +3517,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 dependencies = [
  "bytemuck",
  "egui",
@@ -3530,7 +3530,7 @@ dependencies = [
 [[package]]
 name = "egui_kittest"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 dependencies = [
  "dify",
  "eframe",
@@ -3578,7 +3578,7 @@ dependencies = [
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 dependencies = [
  "bytemuck",
 ]
@@ -3671,7 +3671,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -3697,7 +3697,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 dependencies = [
  "brotli",
  "brotli-decompressor 6.4.2",
@@ -4771,7 +4771,7 @@ checksum = "2866f0d976e76497480b853d5e258dab6e4b89ecfe991124e08f15dfa8fd03ad"
 [[package]]
 name = "hayro-jbig2"
 version = "0.3.0"
-source = "git+https://github.com/mocenigo/craft-libs-mine.git?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "hayro-ccitt 0.3.0",
 ]
@@ -6492,8 +6492,7 @@ checksum = "d4a5ff6bcca6c4867b1c4fd4ef63e4db7436ef363e0ad7531d1558856bae64f4"
 [[package]]
 name = "linesweeper"
 version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a25df1b0c5432893f41bba817150e323703ee5f6d974f3a6808ac7fd7f046d18"
+source = "git+https://github.com/mocenigo/craft-libs-mine?rev=a2f8540811febcc8674fb280d5d493e4ed6822b0#a2f8540811febcc8674fb280d5d493e4ed6822b0"
 dependencies = [
  "arrayvec",
  "kurbo",
@@ -11768,14 +11767,14 @@ dependencies = [
 [[patch.unused]]
 name = "egui_demo_lib"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 
 [[patch.unused]]
 name = "egui_inspection"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
 
 [[patch.unused]]
 name = "egui_system_font_provider"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=f911a070a7083bfb9b470d4aa9fd3497fc48a0ca#f911a070a7083bfb9b470d4aa9fd3497fc48a0ca"
+source = "git+https://github.com/storytold/egui.git?rev=3825167ffcd80f99c1c72993f084d7cd86c50ba9#3825167ffcd80f99c1c72993f084d7cd86c50ba9"
