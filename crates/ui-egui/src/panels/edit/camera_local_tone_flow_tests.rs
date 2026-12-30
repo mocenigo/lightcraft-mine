@@ -570,10 +570,21 @@ fn camera_tone_natural_tab_space_enter_and_escape_preserve_exact_action_counts()
     assert_eq!(f.state(), before);
     for key in [Key::Space, Key::Enter, Key::Space, Key::Enter] {
         let undo = f.app.session.undo.len();
+        let before = f.state();
         f.key(key);
-        oracle.toggle();
-        f.same_as(&oracle);
-        assert_eq!(f.app.session.undo.len(), undo + 1);
+        if key == Key::Space {
+            // Space activates the focused checkbox: exactly one genuine command, mirrored by the oracle.
+            oracle.toggle();
+            f.same_as(&oracle);
+            assert_eq!(f.app.session.undo.len(), undo + 1);
+        } else {
+            // Enter reaches the default instead of activating the focused checkbox (upstream
+            // 64da601b54); a panel has no dialog default, so Enter is inert: no command, no undo
+            // step, state untouched, focus kept on the checkbox.
+            assert_eq!(f.state(), before, "Enter leaves the focused checkbox untouched");
+            assert_eq!(f.app.session.undo.len(), undo, "Enter runs no command");
+            assert!(f.focused(KEY), "Enter keeps the focus on the checkbox");
+        }
         f.geometry();
     }
     let before = f.state();

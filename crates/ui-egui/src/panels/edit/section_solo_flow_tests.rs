@@ -562,8 +562,24 @@ fn solo_menu_natural_keyboard_activates_once_closes_and_cancels_without_focus_br
         let on_down = f.flag();
         f.key_frame(key, false, Modifiers::NONE);
         f.settle();
-        f.assert_solo_only(before, !old);
-        assert!(f.live_menu_owner().is_none(), "keyboard activation closes the real popup");
+        if key == Key::Space {
+            // Space activates the focused checkbox exactly once and closes the real popup.
+            f.assert_solo_only(before, !old);
+            assert!(f.live_menu_owner().is_none(), "keyboard activation closes the real popup");
+        } else {
+            // Enter reaches the default instead of activating (upstream 64da601b54); a context
+            // menu has no dialog default and never dismisses on Enter (only dialogs set
+            // Dismiss.enter, fork ui-panels/src/dialog/modal.rs:416), so Enter is inert:
+            // no Solo Mode change, no command, popup still open, focus kept on the checkbox.
+            assert_eq!(f.state(), before, "Enter leaves the focused checkbox untouched");
+            assert_eq!(on_down, old, "Enter does not activate on the key-down frame either");
+            assert!(f.focused(), "Enter keeps the focus on the checkbox");
+            assert!(f.live_menu_owner().is_some(), "Enter does not close the popup without activating");
+            // Rejoin the shared tail as the Space activation left it: popup closed, Solo Mode on.
+            f.cancel();
+            f.fresh_toggle("light");
+            assert!(f.flag());
+        }
         eprintln!("section-solo keyboard key={key:?} old={old} on_down={on_down} after_release={}", f.flag());
         let completed = f.state();
         f.key_frame(key, false, Modifiers::NONE);

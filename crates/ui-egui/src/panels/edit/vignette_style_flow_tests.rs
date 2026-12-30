@@ -463,9 +463,12 @@ fn vignette_style_actual_parent_one_tab_stop_flat_arrows_and_space_enter_activat
     f.key(Key::ArrowRight);
     assert!(f.focused(&locator(2)), "Right must focus real Paint; trace={:#?}", f.trace);
     assert_eq!(f.state(), before);
+    // Enter reaches the default instead of activating the focused radio (upstream 64da601b54,
+    // radio.rs:183 ActivateKeys::Space); a panel has no dialog default, so Enter is inert:
+    // the choice, the document and the focus are exactly what the arrow key left.
     f.key(Key::Enter);
-    oracle.choose(V::PaintOverlay);
-    f.same_as(&oracle);
+    assert_eq!(f.state(), before, "Enter leaves the focused radio's choice untouched");
+    assert!(f.focused(&locator(2)), "Enter keeps the focus on the Paint radio; trace={:#?}", f.trace);
     let before = f.state();
     f.key(Key::ArrowLeft);
     assert!(f.focused(&locator(1)));

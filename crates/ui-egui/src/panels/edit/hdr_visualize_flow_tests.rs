@@ -455,7 +455,15 @@ fn hdr_visualize_natural_keyboard_matches_native_action_counts_and_exit() {
         let on_down = f.flag();
         f.key_frame(key, false, Modifiers::NONE);
         f.settle();
-        f.assert_flag_only(before, !old);
+        if key == Key::Space {
+            // Space activates the focused checkbox: only the visualization flag flips.
+            f.assert_flag_only(before, !old);
+        } else {
+            // Enter reaches the default instead of activating the focused checkbox (upstream
+            // 64da601b54); a panel has no dialog default, so Enter changes nothing at all.
+            assert_eq!(f.state(), before, "Enter leaves the focused checkbox untouched");
+            assert_eq!(on_down, old, "Enter does not activate on the key-down frame either");
+        }
         assert!(f.focused());
         eprintln!("hdr-visualize keyboard key={key:?} old={old} on_down={on_down} after_release={}", f.flag());
         f.idle();

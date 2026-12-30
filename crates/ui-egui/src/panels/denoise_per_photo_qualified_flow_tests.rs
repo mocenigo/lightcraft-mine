@@ -534,9 +534,15 @@ fn denoise_photo_sdk_natural_tab_space_enter_reverse_preserves_exact_undo() {
     f.verify_toggle_and_roundtrip(before, expected);
     f.tab_to();
     let before = f.state();
-    let expected = f.expected_toggle(f.photos[0], false);
+    let undo = f.app.session.undo.len();
+    // Enter reaches the default instead of activating the focused checkbox (upstream
+    // 64da601b54); a panel has no dialog default, so Enter is inert: no toggle, no command,
+    // no undo step, focus kept. The exact-undo roundtrip for activation is guarded by the
+    // Space block above.
     f.key(Key::Enter);
-    f.verify_toggle_and_roundtrip(before, expected);
+    assert_eq!(f.state(), before, "Enter leaves the focused checkbox untouched");
+    assert_eq!(f.app.session.undo.len(), undo, "Enter adds no undo step");
+    assert!(f.focused(), "Enter keeps the focus on the checkbox");
     f.key_mod(Key::Tab, Modifiers { shift: true, ..Modifiers::NONE });
     f.tab_to();
     assert!(f.focused());
