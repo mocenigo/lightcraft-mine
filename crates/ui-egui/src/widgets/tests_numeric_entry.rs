@@ -195,9 +195,16 @@ fn scrubbing_the_temperature_moves_it_about_as_far_as_the_thumb() {
         assert!(release.drag_stopped, "from {from} K, the release ends the drag");
         assert_eq!(release.value, Some(h.value), "from {from} K, the field holds what the release committed");
         assert_eq!(outs.iter().filter(|out| out.drag_stopped).count(), 1, "from {from} K, the scrub is one gesture");
-        let scrubbed = h.value - from;
-        assert!(scrubbed >= thumb * 0.7, "from {from} K, a scrub of {scrubbed} K where the thumb moves {thumb} K");
-        assert!(scrubbed <= thumb * 1.1, "from {from} K, a scrub of {scrubbed} K where the thumb moves {thumb} K");
+        // The distance intent guards the drag's live movement (what "scrubbing moves it about as
+        // far as the thumb" means); the old test measured it on h.value only because the old
+        // release kept the live value. Under the release-commit contract the field value is the
+        // button-up commit (guarded exactly by the asserts above), so measure the window on the
+        // drag's last live value; the messages report it next to the thumb distance so a run
+        // shows both.
+        let dragged = outs[..outs.len() - 2].iter().rev().find_map(|out| out.value).expect("the drag moved the value");
+        let scrubbed = dragged - from;
+        assert!(scrubbed >= thumb * 0.7, "from {from} K, the live drag moved {scrubbed} K where the thumb moves {thumb} K");
+        assert!(scrubbed <= thumb * 1.1, "from {from} K, the live drag moved {scrubbed} K where the thumb moves {thumb} K");
     }
 }
 
