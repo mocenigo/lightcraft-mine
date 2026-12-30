@@ -10,6 +10,7 @@
 use craft::behavior::{EditEvent, EditEvents, Mixed, NumberCodec, Proposal, Reader};
 use craft::ui::contract::{Bind, MemoProps, MemoView, Outbox, Props as _, Show as _, Sizing};
 use craft::ui::form::{FieldDecimals, SliderField};
+use craft::ui::value_drag::SliderFill;
 use craft::ui::runtime::env::{WheelScope, with_env};
 use craft::ui::runtime::keys::{ScalarKeyPolicy, ScalarKeyTrigger};
 use craft::ui::value_drag::{DragModifier, DragModifiers, SliderScale, TrackFace};
@@ -331,7 +332,7 @@ fn show_row(props: &mut RowProps<'_>, ui: &mut Ui) {
                         .pointer_modifiers(DragModifiers::new(Some(DragModifier::Shift), None))
                         .number_codec(codec)
                         .scale(if spec.id == "wb.temp" { kelvin_scale(kelvin) } else { SliderScale::Linear })
-                        .fill(false)
+                        .fill(SliderFill::None)
                         .tooltip(crate::i18n::tr(VALUE_HINT).to_owned())
                         .enabled(enabled)
                         .sizing(Sizing::FillWidth);
