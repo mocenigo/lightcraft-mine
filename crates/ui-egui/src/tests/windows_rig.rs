@@ -1,9 +1,9 @@
 //! Smoke tests for the multi-viewport rig (`craft_ui_test_kit::windows::Windows`) the per-viewport
 //! input-routing tests drive. The rig installs the craft runtime into its own context and sets a
-//! process-global immediate-viewport renderer that every test in this binary shares, so these tests
+//! thread-local immediate-viewport renderer (pinned egui context.rs:69-71), so these tests
 //! pin the rig's basic contracts first: a root-only frame produces exactly the root pass's output,
 //! and LightCraft's framework install layers onto the runtime the rig already installed. A change in
-//! the kit, or its global state leaking into the headless tests, shows up here.
+//! the kit shows up here.
 
 use craft_ui_test_kit::windows::Windows;
 
@@ -65,4 +65,38 @@ fn the_app_draws_its_second_frame_in_the_rig() {
     assert!(app.fonts_ready, "the second pass marks the fonts ready");
     let painted = out.shapes.iter().any(|(id, shapes)| *id == egui::ViewportId::ROOT && !shapes.is_empty());
     assert!(painted, "the app painted the main window");
+}
+
+#[test]
+fn a_dialog_mounts_a_window_of_its_own_in_the_rig() {
+    let windows = Windows::new();
+    crate::theme::install_fonts(&windows.ctx);
+    crate::theme::apply(&windows.ctx);
+    let mut app = LightcraftApp::new(lightcraft_engine::Session::with_demo(), Services::default());
+    app.install_framework(&windows.ctx);
+    // Tests open dialogs by state (activity.rs:520); set before the first frame so the startup
+    // dialog dueing in ensure_fonts (frame.rs:77) sees ui.dialog taken and stands down. About
+    // mounts through stack_place with the native window spec (dialogs.rs:2682, :929).
+    app.ui.dialog = Some(crate::state::Dialog::About);
+    let id = crate::dialogs::dialog_id(&crate::state::Dialog::About);
+    let expected = egui::ViewportId::from_hash_of(id);
+    let host = craft::ui::runtime::windows::WindowHost::of(&windows.ctx);
+    // The fonts contract holds the UI pass until the second frame (frame.rs:64, app.rs:1647), and
+    // the dialog mounts in the pass that first draws it; if the host advertises no viewports the
+    // dialog keeps its fallback layer and this never resolves.
+    for _ in 0..5 {
+        app_pass(&windows, &mut app);
+        if host.viewport_of(id) == Some(expected) {
+            break;
+        }
+    }
+    assert_eq!(host.viewport_of(id), Some(expected), "the dialog mounted a window of its own");
+    assert!(host.is_open(expected), "the dialog's window is open");
+    assert!(expected != egui::ViewportId::ROOT, "the dialog's window is not the main window");
+    // One more frame with the window open: its pass runs nested in the root's (render_child).
+    let out = app_pass(&windows, &mut app);
+    assert!(
+        out.trees.iter().any(|(viewport, _)| *viewport == expected),
+        "the dialog's window ran a pass of its own"
+    );
 }
