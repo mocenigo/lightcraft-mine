@@ -181,6 +181,7 @@ mod view_cost;
 mod waveform;
 mod wb_selector;
 mod welcome;
+mod windows_rig;
 mod zoom;
 mod zoom_keys;
 
