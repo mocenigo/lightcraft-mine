@@ -1625,9 +1625,11 @@ fn specs() -> Arc<Tracked<Specs>> {
 }
 
 /// How LightCraft's dock behaves: a panel dropped at an empty window edge makes a dock, the photo
-/// takes no tabs, and floating panels stay in the app window (they had no OS windows before).
+/// takes no tabs, and floating panels open in OS windows of their own where the platform has them
+/// (the framework decides; inside the app window elsewhere). They had no OS windows before the
+/// framework grew them, which is why this once forced `native_windows(false)`.
 fn dock_config() -> DockConfig {
-    DockConfig::default().side_edge_zones(false).new_dock_zones(true).close_others_item(true).native_windows(false)
+    DockConfig::default().side_edge_zones(false).new_dock_zones(true).close_others_item(true).native_windows(true)
 }
 
 /// The panel bodies, and the photo view's place: the photo is drawn after the dock, so tool and
