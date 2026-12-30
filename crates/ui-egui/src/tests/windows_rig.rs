@@ -74,11 +74,16 @@ fn a_dialog_mounts_a_window_of_its_own_in_the_rig() {
     crate::theme::apply(&windows.ctx);
     let mut app = LightcraftApp::new(lightcraft_engine::Session::with_demo(), Services::default());
     app.install_framework(&windows.ctx);
-    // Tests open dialogs by state (activity.rs:520); set before the first frame so the startup
-    // dialog dueing in ensure_fonts (frame.rs:77) sees ui.dialog taken and stands down. About
-    // mounts through stack_place with the native window spec (dialogs.rs:2682, :929).
-    app.ui.dialog = Some(crate::state::Dialog::About);
-    let id = crate::dialogs::dialog_id(&crate::state::Dialog::About);
+    // Tests open dialogs by state (drop_import.rs:253); set before the first frame so the startup
+    // dialog dueing in ensure_fonts (frame.rs:77) sees ui.dialog taken and stands down. WhatsNew
+    // takes the generic path, where the app sets the dialog component's id to dialog_id(&dlg)
+    // (dialogs.rs:543, :606) and the fork uses that id verbatim as the component id (fork
+    // props.rs:108, steps/id.rs:81), so viewport_of(dialog_id) resolves exactly when the mount
+    // happens — the same lookup the control channel's window:"dialog" resolves. About was tried
+    // first and cannot resolve: its custom path (dialogs.rs:307, :2650) never sets that id (fork
+    // about.rs:416 builds the component with automation_key only), so its mount id is derived.
+    app.ui.dialog = Some(crate::state::Dialog::WhatsNew);
+    let id = crate::dialogs::dialog_id(&crate::state::Dialog::WhatsNew);
     let expected = egui::ViewportId::from_hash_of(id);
     let host = craft::ui::runtime::windows::WindowHost::of(&windows.ctx);
     // The fonts contract holds the UI pass until the second frame (frame.rs:64, app.rs:1647), and
