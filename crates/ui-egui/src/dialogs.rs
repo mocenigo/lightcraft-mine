@@ -588,6 +588,13 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
     let mut footer = Footer::of(app, &dlg);
     let copying = crate::export_task::is_copying(app);
     let (informational, ok_at) = (footer.informational, footer.ok);
+    // On macOS a dialog in an OS window of its own has the red close light: the dialogs that only show
+    // something draw no in-content Close of their own there (the owner's rules) — the window's chrome
+    // closes them. In the in-layer fallback the row stays: it has no light to close with.
+    if own_window && cfg!(target_os = "macos") && informational {
+        footer.buttons.clear();
+        footer.ok = None;
+    }
     // The backdrop dims the window under the dialog. Like a macOS sheet, the dialog leaves the integrated title bar
     // lit: the window buttons the OS draws over it do not dim. It is an area below the dialog's layer. Not under a
     // dialog in an OS window of its own: that window floats above the main one, which the framework already blocks

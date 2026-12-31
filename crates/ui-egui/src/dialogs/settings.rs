@@ -243,7 +243,11 @@ pub fn window(app: &mut LightcraftApp, ui: &mut egui::Ui, tab: &mut String, max_
     }
     // (a point less than the room left, so rounding never makes the dialog's own scroll area scroll)
     let room = max_height - (ui.cursor().top() - top) - 1.0;
-    let mut height = room.min(PAGE_SIZE.y);
+    // The page fills the room the window's body actually has. The window keeps its stable size
+    // ([`dialog_size`] caps what it asks for at [`PAGE_SIZE`]), but a window taller than that — the user
+    // resized it, or its height moved — leaves whatever is extra: the page takes it, instead of a band
+    // of unfilled window under a page that ends at the cap.
+    let mut height = room;
     // The slide preview stays above the page on Slideshow: hovering a template in the Template
     // Browser previews it there, so it has to stay in view however far down the templates are
     // scrolled to. With its heading and choice it takes [`PINNED_PREVIEW_SHARE`] of the room
