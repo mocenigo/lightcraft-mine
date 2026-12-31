@@ -7,7 +7,6 @@ use craft::behavior::dock::{
     Permissions, SplitSize, Target,
 };
 use craft::behavior::{Axis, CancelReason};
-use craft::host::target::WindowKind;
 use craft::ui::contract::{Bind, BodyCx, DropMark, DropOperation, DropTarget, DropZone, PlainData, SizeLimits, Tracked};
 use craft::ui::docking::{
     DockConfig, DockDrag, DockPanels, DockSizes, DockTargets, DragUnit, FloatSpace, GroupAt, IconicSizes, PanelSpec, PanelSpecs, Placing,
@@ -1425,14 +1424,15 @@ struct Specs {
 impl PanelSpecs<Panel> for Specs {
     fn spec(&self, panel: &Panel) -> PanelSpec {
         let spec = PanelSpec::new(crate::i18n::tr(panel.label()).to_string()).limits(panel_limits(*panel));
-        // LightCraft's panels frame and pad their own content, as they did before the dock: the dock shows their
-        // bodies edge to edge, without its panel padding (only a document's group does that; LightCraft has no OS
-        // windows for the kind to change). A framework gap: no body-padding option of its own.
+        // LightCraft's panels frame and pad their own content, as they did before the dock. The panels are tool
+        // windows: their floating windows take the palette level and the dock's compact title band, and stay above
+        // the main window. (The kind once declared them `Document` for the group's edge-to-edge body; nothing in the
+        // dock reads the kind for layout, so the declaration is what the panels are.)
         match panel {
             Panel::Canvas => spec.canvas(),
             // Tools lays out its own body. A dock measurement pass would rebuild its memoized sliders.
-            Panel::Tools => spec.window_kind(WindowKind::Document).host_body(),
-            _ => spec.window_kind(WindowKind::Document),
+            Panel::Tools => spec.host_body(),
+            _ => spec,
         }
     }
 
