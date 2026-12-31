@@ -690,10 +690,6 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
     dialog = dialog.viewport_with(native_window_spec());
     let output = dialog
         .show(host, |ui, _| {
-            // TEMP diagnostic (revert after): log each dialog body pass when LIGHTCRAFT_DIAG_FLOAT is set.
-            if real_diag_enabled() {
-                diag_log_pass(ui.ctx(), "dialog");
-            }
             let real = !ui.is_sizing_pass() && !craft::ui::runtime::measure::active(ui.ctx());
             if real {
                 shown_layer.set(Some(ui.layer_id()));
@@ -2988,36 +2984,3 @@ mod keyword_tag_options_flow_tests;
 #[cfg(test)]
 #[path = "dialogs/label_names_flow_tests.rs"]
 mod label_names_port_tests;
-
-/// TEMP diagnostic (revert after): whether the float/dialog pass logging is on.
-fn real_diag_enabled() -> bool {
-    std::env::var_os("LIGHTCRAFT_DIAG_FLOAT").is_some()
-}
-
-/// TEMP diagnostic (revert after): append one line per pass to /tmp/float-diag.log.
-fn diag_log_pass(ctx: &egui::Context, tag: &str) {
-    use std::io::Write;
-    let seen = ctx.input(|i| {
-        (
-            i.pointer.hover_pos(),
-            i.pointer.any_down(),
-            i.events
-                .iter()
-                .filter(|e| matches!(e, egui::Event::PointerButton { pressed: true, .. }))
-                .count(),
-        )
-    });
-    let line = format!(
-        "{} pass={} viewport={:?} rect={:?} hover={:?} down={} presses={}\n",
-        tag,
-        ctx.cumulative_pass_nr(),
-        ctx.viewport_id(),
-        ctx.content_rect(),
-        seen.0,
-        seen.1,
-        seen.2
-    );
-    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open("/tmp/float-diag.log") {
-        let _ = file.write_all(line.as_bytes());
-    }
-}
