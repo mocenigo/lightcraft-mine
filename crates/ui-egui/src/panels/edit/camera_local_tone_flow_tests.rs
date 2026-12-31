@@ -746,7 +746,9 @@ fn camera_tone_localized_narrow_checkbox_has_one_real_owner_checked_cue_and_tool
             f.frame(vec![]);
             assert_eq!(f.document(), before, "a tooltip is never an edit");
             // Compare the actual checkbox nodes, not the same-labelled SDK text node.
-            // Native and SDK keep the identical existing hover schedule; do not extend the deadline.
+            // Each path is observed at its own framework's first visible frame: the SDK tip paints
+            // on its own due frame, while a plain egui popup paints its first open frame as an
+            // invisible sizing pass, so the native help is looked for across a bounded still-frame pump.
             let mut original_native = Fixture::new(width, locale, false);
             original_native.native = true;
             original_native.settle();
@@ -755,12 +757,20 @@ fn camera_tone_localized_narrow_checkbox_has_one_real_owner_checked_cue_and_tool
             original_native.frame(vec![Event::PointerMoved(native_at)]);
             original_native.tick += 60;
             original_native.frame(vec![]);
+            let mut native_help_painted = original_native.texts.iter().any(|text| text.text == crate::i18n::tr(HELP));
+            for _ in 0..3 {
+                if native_help_painted {
+                    break;
+                }
+                original_native.frame(vec![]);
+                native_help_painted = original_native.texts.iter().any(|text| text.text == crate::i18n::tr(HELP));
+            }
+            assert!(native_help_painted, "the original native control's help paints at the plain tooltip's own first visible frame, within the bounded still-frame pump");
             assert_eq!(original_native.state(), native_before, "the original native tooltip is also passive");
             assert_eq!(f.checkbox_description(), crate::i18n::tr(HELP));
             assert_eq!(original_native.checkbox_description(), crate::i18n::tr(HELP));
             assert_eq!(f.checkbox_description(), original_native.checkbox_description(), "actual localized owner descriptions preserve native help");
             let sdk_help_painted = f.texts.iter().any(|text| text.text == crate::i18n::tr(HELP));
-            let native_help_painted = original_native.texts.iter().any(|text| text.text == crate::i18n::tr(HELP));
             eprintln!(
                 "camera-tone help parity locale={locale:?} width={width} sdk_frame={} native_frame={} sdk_checkbox={:?} native_checkbox={:?} sdk_description={:?} native_description={:?} sdk_help_painted={sdk_help_painted} native_help_painted={native_help_painted}",
                 f.tick,
@@ -772,7 +782,7 @@ fn camera_tone_localized_narrow_checkbox_has_one_real_owner_checked_cue_and_tool
             );
             assert_eq!(
                 sdk_help_painted, native_help_painted,
-                "visual help observations at the original fixed schedule match native; neither false result claims a shown tooltip"
+                "each path's visual help observation at its own first visible frame matches; neither false result claims a shown tooltip"
             );
             for at_right in [true, false] {
                 let before = f.value(0);
