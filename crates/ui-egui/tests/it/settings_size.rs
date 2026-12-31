@@ -3,17 +3,45 @@
 //! finds — a different width and height every keystroke — cannot resize it. Every dialog also mounts in
 //! an OS window of its own where the host opens windows, with the in-layer presentation as the
 //! framework's fallback everywhere else.
+#[cfg(target_os = "macos")]
+use craft::behavior::PointerButton;
+#[cfg(target_os = "macos")]
+use craft::keymap::Mods;
+#[cfg(target_os = "macos")]
+use craft::ui::runtime::windows::WindowHost;
 use egui::vec2;
 use egui_kittest::{Harness, kittest::Queryable};
 use lightcraft_ui_egui::{LightcraftApp, Services};
 
+/// A renderer like the desktop host's: a window mounted in an OS viewport of its own runs its pass
+/// nested in the main window's pass, in its own window's points. Input the automation channel queues
+/// for that window (`WindowHost::inject_*`) is delivered by the runtime's input hook on each of that
+/// window's passes, so the renderer forwards no events itself.
+fn render_child(ctx: &egui::Context, viewport: egui::ImmediateViewport<'_>) {
+    let mut show = viewport.viewport_ui_cb;
+    let mut input = egui::RawInput {
+        viewport_id: viewport.ids.this,
+        time: Some(ctx.input(|i| i.time)),
+        screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1500.0, 950.0))),
+        ..Default::default()
+    };
+    input.viewports.insert(viewport.ids.this, egui::ViewportInfo { parent: Some(viewport.ids.parent), ..Default::default() });
+    let mut output = ctx.run_ui(input, |ui| show(ui));
+    output.textures_delta.clear();
+}
+
 fn harness() -> Harness<'static, LightcraftApp> {
     let mut app = LightcraftApp::new(lightcraft_engine::Session::with_demo(), Services { png: None, ..Default::default() });
     app.headless_host = true;
-    // The framework runtime is installed before the first pass, as the app's host does.
+    // The framework runtime is installed before the first pass, as the app's host does, and with it the
+    // immediate viewport renderer a host that opens windows of their own installs: without one egui
+    // embeds every mount and the framework's mount guard refuses it. An embedding host never consults it.
     let mut builder = Harness::builder()
         .with_size(vec2(1500.0, 950.0))
-        .with_context_setup(|ctx| LightcraftApp::new(lightcraft_engine::Session::new(), Services::default()).install_framework(ctx));
+        .with_context_setup(|ctx| {
+            LightcraftApp::new(lightcraft_engine::Session::new(), Services::default()).install_framework(ctx);
+            egui::Context::set_immediate_viewport_renderer(render_child);
+        });
     if lightcraft_engine::CRAFT_FONTS.is_empty() {
         builder = builder.allow_missing_glyphs();
     }
@@ -92,6 +120,18 @@ fn dim_layer() -> egui::LayerId {
     egui::LayerId::new(egui::Order::Middle, egui::Id::unique("dialog-dim"))
 }
 
+/// A widget's rect in the window that drew it, from the per-window registries the app publishes: a
+/// dialog mounted in an OS window of its own registers there, in its own window's points, not in the
+/// main window's `widgets`. These are the registries the control channel's `ui.clickWidget` resolves
+/// (`control::widget_rect_in`); kittest's own queries see the main window's pass only, so they cannot
+/// reach a mounted dialog.
+#[cfg(target_os = "macos")]
+fn window_widget(h: &Harness<'_, LightcraftApp>, id: &str) -> Option<(egui::ViewportId, egui::Rect)> {
+    h.state().window_widgets.iter().find_map(|(viewport, (rects, _))| {
+        rects.iter().rev().find(|(widget, _)| widget == id).map(|(_, rect)| (*viewport, *rect))
+    })
+}
+
 /// On a host that opens windows of its own — egui not embedding viewports, as the desktop host sets —
 /// a dialog mounts in an OS window of its own: the main window is no longer dimmed under it (the
 /// framework blocks it as app-modal instead), and the dialog still works through the mount. On an
@@ -110,15 +150,21 @@ fn a_dialog_dims_the_main_window_only_while_it_shares_it() {
 
     // A host that opens windows: the dialog mounts in an OS window of its own, floating above the main
     // window, which the framework blocks as app-modal — nothing under the dialog to dim — and the
-    // dialog still works through the mount.
+    // dialog still works through the mount. Its widgets register in its own window's registry and its
+    // input goes to that window through the same injection the control channel uses for `ui.clickWidget`
+    // and `ui.text`; kittest's queries and events reach the main window's pass only, so they cannot
+    // drive a mounted dialog.
     let mut h = harness();
     h.ctx.set_embed_viewports(false);
     h.state_mut().run("app.settings", serde_json::json!({ "tab": "general" })).expect("Settings opens");
     h.run_steps(8);
     assert!(!dim_shown(&h), "a dialog in an OS window of its own does not dim the main window");
-    h.get_by_label("Filter settings").click();
-    h.run_steps(2);
-    h.get_by_label("Filter settings").type_text("cache");
+    let (window, field) = window_widget(&h, "field:settingsFilter").expect("the mounted dialog registers its filter field in its own window");
+    let host = WindowHost::of(&h.ctx);
+    host.inject_click(window, field.center(), PointerButton::Primary, 1, Mods::NONE, false);
     h.run_steps(8);
-    assert!(h.state().widgets.iter().any(|(id, _)| id.starts_with("settingsFound:")), "the filter works through the viewport mount");
+    host.inject_text(window, "cache");
+    h.run_steps(8);
+    let found = h.state().window_widgets.get(&window).is_some_and(|(rects, _)| rects.iter().any(|(id, _)| id.starts_with("settingsFound:")));
+    assert!(found, "the filter works through the viewport mount");
 }
