@@ -38,6 +38,27 @@ fn assert_same_size(before: egui::Rect, after: egui::Rect, what: &str) {
     assert!((after.size() - before.size()).length() <= 0.5, "{what} resized the dialog from {:?} to {:?}", before.size(), after.size());
 }
 
+/// The filter field and the tab buttons — drawn above the page's own scroll, so always visible — stay
+/// inside the dialog's window: what the filter finds may clip at the window's edge, the controls may not
+/// (#7444: a long match must not leave the body laid out at the width it needed once the filter is cleared).
+fn assert_controls_inside(h: &Harness<'_, LightcraftApp>, what: &str) {
+    let window = dialog_window(h);
+    let mut checked = 0;
+    for (id, rect) in &h.state().widgets {
+        if id == "field:settingsFilter" || id.starts_with("button:settingsTab-") {
+            checked += 1;
+            assert!(
+                rect.min.x >= window.min.x - 0.5
+                    && rect.max.x <= window.max.x + 0.5
+                    && rect.min.y >= window.min.y - 0.5
+                    && rect.max.y <= window.max.y + 0.5,
+                "{what}: {id} at {rect:?} escapes the dialog window {window:?}"
+            );
+        }
+    }
+    assert!(checked > 0, "{what}: no filter field or tab button is registered");
+}
+
 #[test]
 fn typing_in_the_filter_does_not_resize_the_dialog() {
     let mut h = harness();
@@ -52,10 +73,18 @@ fn typing_in_the_filter_does_not_resize_the_dialog() {
     h.run_steps(8);
     assert!(h.state().widgets.iter().any(|(id, _)| id.starts_with("settingsFound:")), "the filter lists what it found");
     assert_same_size(before, dialog_window(&h), "typing in the filter");
+    // While the long match is listed, only it may clip: the filter field and the tab bar keep their layout.
+    assert_controls_inside(&h, "the long match listed");
     // A filter that finds nothing changes the content just as much, and the size no more.
     h.get_by_label("Filter settings").type_text("zqx");
     h.run_steps(8);
     assert_same_size(before, dialog_window(&h), "a filter that finds nothing");
+    // Escape empties the filter (the Settings window takes the key, so the dialog stays open). Clearing it
+    // must not leave the body laid out at the width the long match needed: the controls stay inside.
+    h.key_press(egui::Key::Escape);
+    h.run_steps(8);
+    assert!(!h.state().widgets.iter().any(|(id, _)| id.starts_with("settingsFound:")), "Escape empties the filter, so nothing is listed");
+    assert_controls_inside(&h, "the filter cleared");
 }
 
 /// The dim area the shell paints under an in-layer dialog, as a layer id.
