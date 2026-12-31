@@ -1653,33 +1653,6 @@ impl DockPanels<Panel> for Content<'_> {
             }
             return;
         }
-        // TEMP diagnostic (revert after float-input diagnosis): log each body pass when LIGHTCRAFT_DIAG_FLOAT is set.
-        if std::env::var_os("LIGHTCRAFT_DIAG_FLOAT").is_some() {
-            use std::io::Write;
-            let seen = ui.ctx().input(|i| {
-                (
-                    i.pointer.hover_pos(),
-                    i.pointer.any_down(),
-                    i.events
-                        .iter()
-                        .filter(|e| matches!(e, egui::Event::PointerButton { pressed: true, .. }))
-                        .count(),
-                )
-            });
-            let line = format!(
-                "body panel={} pass={} viewport={:?} rect={:?} hover={:?} down={} presses={}\n",
-                panel.id(),
-                ui.ctx().cumulative_pass_nr(),
-                ui.ctx().viewport_id(),
-                ui.ctx().content_rect(),
-                seen.0,
-                seen.1,
-                seen.2
-            );
-            if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open("/tmp/float-diag.log") {
-                let _ = file.write_all(line.as_bytes());
-            }
-        }
         // A row in a floating panel is not covered by that panel's own window ([`panel_drop_target`]).
         let own = drawn_dock(ui.ctx())
             .and_then(|dock| dock.workspace.layout().floating.iter().find(|window| window.contains(panel)).map(|window| window.id));
