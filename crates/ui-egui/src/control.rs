@@ -428,12 +428,7 @@ pub(crate) fn widget_hit_in(app: &LightcraftApp, id: &str, viewport: egui::Viewp
 /// ROOT delegates to [`widget_target_visible`]; another window's hit is checked against its own
 /// recorded clipped interaction rect only — the topmost-layer recheck reads the running pass's
 /// layer stack and cannot run for another window from here.
-pub(crate) fn widget_target_visible_in(
-    ctx: &egui::Context,
-    hit: Option<crate::widgets::WidgetHit>,
-    at: egui::Pos2,
-    viewport: egui::ViewportId,
-) -> bool {
+pub(crate) fn widget_target_visible_in(ctx: &egui::Context, hit: Option<crate::widgets::WidgetHit>, at: egui::Pos2, viewport: egui::ViewportId) -> bool {
     if viewport == egui::ViewportId::ROOT {
         return widget_target_visible(ctx, hit, at);
     }
@@ -1325,13 +1320,7 @@ fn target_viewport(app: &LightcraftApp, ctx: &egui::Context, method: &str, p: &V
 /// Coordinates are in the target window's points. The reply is answered by
 /// [`LightcraftApp::reply_injected_gestures`](crate::LightcraftApp::reply_injected_gestures) once
 /// the target window's pass consumed the steps.
-fn inject_into_window(
-    app: &LightcraftApp,
-    ctx: &egui::Context,
-    method: &str,
-    p: &Value,
-    viewport: egui::ViewportId,
-) -> Result<GestureOutcome, String> {
+fn inject_into_window(app: &LightcraftApp, ctx: &egui::Context, method: &str, p: &Value, viewport: egui::ViewportId) -> Result<GestureOutcome, String> {
     let host = craft::ui::runtime::windows::WindowHost::of(ctx);
     let s = |k: &str| p.get(k).and_then(Value::as_str);
     let f = |k: &str| p.get(k).and_then(Value::as_f64);
@@ -1340,7 +1329,11 @@ fn inject_into_window(
     let mods = || craft::keymap::Mods::from_egui(&modifiers(p), craft::keymap::egui::platform(ctx));
     // As the main-window path reads it: "right" is the secondary button, anything else primary.
     let button = || {
-        if s("button") == Some("right") { craft::behavior::PointerButton::Secondary } else { craft::behavior::PointerButton::Primary }
+        if s("button") == Some("right") {
+            craft::behavior::PointerButton::Secondary
+        } else {
+            craft::behavior::PointerButton::Primary
+        }
     };
     let done = || {
         ctx.request_repaint();
@@ -1364,7 +1357,7 @@ fn inject_into_window(
                 egui::pos2(f("x").unwrap_or(0.0) as f32, f("y").unwrap_or(0.0) as f32),
                 egui::pos2(f("toX").unwrap_or(0.0) as f32, f("toY").unwrap_or(0.0) as f32),
             );
-            let steps = p.get("steps").and_then(Value::as_u64).unwrap_or(10).clamp(1, MAX_DRAG_STEPS);
+            let steps = p.get("steps").and_then(Value::as_u64).unwrap_or(10).min(MAX_DRAG_STEPS).max(1);
             let m = mods();
             host.inject_click(viewport, from, craft::behavior::PointerButton::Primary, 1, m, true);
             for i in 1..=steps {
@@ -1461,7 +1454,7 @@ fn inject_into_window(
                         f("toX").map(|v| v as f32).unwrap_or(at.x + f("dx").unwrap_or(0.0) as f32),
                         f("toY").map(|v| v as f32).unwrap_or(at.y + f("dy").unwrap_or(0.0) as f32),
                     );
-                    let steps = p.get("steps").and_then(Value::as_u64).unwrap_or(10).clamp(1, MAX_DRAG_STEPS);
+                    let steps = p.get("steps").and_then(Value::as_u64).unwrap_or(10).min(MAX_DRAG_STEPS).max(1);
                     host.inject_click(viewport, at, craft::behavior::PointerButton::Primary, 1, m, true);
                     for i in 1..=steps {
                         let t = i as f32 / steps as f32;
@@ -1880,7 +1873,10 @@ mod window_target_tests {
         let ctx = egui::Context::default();
         // Absent and "root" name the main window.
         assert_eq!(target_viewport(&app, &ctx, "ui.click", &serde_json::json!({})).unwrap(), egui::ViewportId::ROOT);
-        assert_eq!(target_viewport(&app, &ctx, "ui.click", &serde_json::json!({"window": "root"})).unwrap(), egui::ViewportId::ROOT);
+        assert_eq!(
+            target_viewport(&app, &ctx, "ui.click", &serde_json::json!({"window": "root"})).unwrap(),
+            egui::ViewportId::ROOT
+        );
         // "dialog" with no dialog open is refused with a reason.
         let error = target_viewport(&app, &ctx, "ui.click", &serde_json::json!({"window": "dialog"})).unwrap_err();
         assert!(error.contains("no dialog is open"), "{error}");
@@ -1927,7 +1923,7 @@ mod window_target_tests {
         assert_eq!(widget_hit_in(&app, "button:dialog", other), None);
         // The visibility check reads the hit's own clipped rect for another window.
         let hit = crate::widgets::WidgetHit {
-            id: egui::Id::unique("button:dialog"),
+            id: egui::Id::new("button:dialog"),
             layer_id: egui::LayerId::background(),
             interact_rect: other_rect,
             enabled: true,

@@ -107,18 +107,15 @@ fn a_dialog_mounts_a_window_of_its_own_in_the_rig() {
     // frame's out.trees also shows the child's pass running nested in the root's (render_child).
     let out = app_pass(&windows, &mut app);
     assert!(host.is_open(expected), "the dialog's window is open");
-    assert!(out.trees.iter().any(|(viewport, _)| *viewport == expected), "the dialog's window ran a pass of its own");
+    assert!(
+        out.trees.iter().any(|(viewport, _)| *viewport == expected),
+        "the dialog's window ran a pass of its own"
+    );
 }
 
 /// Sends one control request the way Headless::send does (headless.rs:670) and runs rig frames
 /// until it is answered, the way Headless::request loops (headless.rs:678-690).
-fn control_request(
-    windows: &Windows,
-    app: &mut LightcraftApp,
-    tx: &std::sync::mpsc::Sender<crate::ControlRequest>,
-    method: &str,
-    params: serde_json::Value,
-) -> serde_json::Value {
+fn control_request(windows: &Windows, app: &mut LightcraftApp, tx: &std::sync::mpsc::Sender<crate::ControlRequest>, method: &str, params: serde_json::Value) -> serde_json::Value {
     let (req, rx) = crate::ControlRequest::new(method, params);
     assert!(tx.send(req).is_ok(), "control channel open");
     let start = std::time::Instant::now();
@@ -178,7 +175,13 @@ fn a_click_into_the_dialog_window_reaches_the_dialogs_own_pass() {
     // (control.rs:1323 inject_into_window), its geometry resolved against that window's own
     // registrations (widget_rect_in), and replied once that window's pass consumed the steps
     // (app/control.rs:528 reply_injected_gestures).
-    let reply = control_request(&windows, &mut app, &tx, "ui.clickWidget", serde_json::json!({ "window": "dialog", "id": "button:dialogOk" }));
+    let reply = control_request(
+        &windows,
+        &mut app,
+        &tx,
+        "ui.clickWidget",
+        serde_json::json!({ "window": "dialog", "id": "button:dialogOk" }),
+    );
     assert_eq!(reply["ok"], true, "the click into the dialog window was delivered: {reply}");
     assert!(!reply["result"]["rect"].is_null(), "the reply carries the rect resolved in that window: {reply}");
     // The Close button fired in the dialog's own pass, so the app closed the dialog...
@@ -221,14 +224,26 @@ fn a_custom_path_dialogs_window_registers_in_its_own_window() {
         "About's window rect registered in the dialog window's registry"
     );
     // ...and no longer in the main window's registry.
-    assert!(!app.widgets.iter().any(|(w, _)| w == "dialog:window"), "the main window's registry no longer carries the dialog window's rect");
+    assert!(
+        !app.widgets.iter().any(|(w, _)| w == "dialog:window"),
+        "the main window's registry no longer carries the dialog window's rect"
+    );
     // The ROOT-path widget lookup fails closed with the clear message while About is mounted...
     let reply = control_request(&windows, &mut app, &tx, "ui.clickWidget", serde_json::json!({ "id": "dialog:window" }));
     assert_eq!(reply["ok"], false, "ROOT-path lookup refuses while About is mounted: {reply}");
-    assert!(reply["error"].as_str().is_some_and(|e| e.contains("no widget")), "the refusal names the missing widget: {reply}");
+    assert!(
+        reply["error"].as_str().is_some_and(|e| e.contains("no widget")),
+        "the refusal names the missing widget: {reply}"
+    );
     // ...and the dialog-window path resolves the same id in the dialog window's own registry,
     // injecting the click into that window's lane (app.synthetic stays empty).
-    let reply = control_request(&windows, &mut app, &tx, "ui.clickWidget", serde_json::json!({ "window": "dialog", "id": "dialog:window" }));
+    let reply = control_request(
+        &windows,
+        &mut app,
+        &tx,
+        "ui.clickWidget",
+        serde_json::json!({ "window": "dialog", "id": "dialog:window" }),
+    );
     assert_eq!(reply["ok"], true, "window:\"dialog\" resolves About's window rect: {reply}");
     assert!(!reply["result"]["rect"].is_null(), "the reply carries the rect resolved in that window: {reply}");
     assert!(app.synthetic.is_empty(), "the ROOT synthetic queue was never used");

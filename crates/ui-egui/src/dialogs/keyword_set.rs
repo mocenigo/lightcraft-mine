@@ -78,7 +78,8 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
     // The same explicit id the generic path gives its dialog (dialogs.rs:606), so the control
     // channel's window:"dialog" lookup reaches this mount; the family check keys on it too.
     let id = super::dialog_id(&dialog);
-    let popup_was_open = egui::Popup::is_any_open(ctx) || craft::ui::runtime::overlay::family(ctx, id).len() > 1;
+    let popup_was_open =
+        egui::Popup::is_any_open(ctx) || craft::ui::runtime::overlay::family(ctx, id).len() > 1;
     let mut output = None;
     // Whether the dialog shows in an OS window of its own this pass, read in the scope it shows in; the
     // title-bar handle below follows it, as every dialog's does.
@@ -123,7 +124,9 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
         // now that every dialog registers .id(dialog_id(&dlg))); headless and layer-fallback hosts
         // resolve none and keep the caller's registry, byte-identical to register_response.
         // Computed before the loop below, whose `let id` shadows this dialog id.
-        let window_viewport = craft::ui::runtime::windows::WindowHost::of(ctx).viewport_of(id).unwrap_or(ctx.viewport_id());
+        let window_viewport = craft::ui::runtime::windows::WindowHost::of(ctx)
+            .viewport_of(id)
+            .unwrap_or(ctx.viewport_id());
         // Keep existing automation ids, but derive their hit areas from the framework's actual
         // accessible footer buttons, never guessed coordinates or invisible surrogate controls.
         if let Some(record) = record {
@@ -152,7 +155,9 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
     let Some(output) = output else { return };
     // Same mount-window resolution as the footer buttons above; the outer dialog id is visible
     // again now that the element loop's shadowing binding has ended.
-    let window_viewport = craft::ui::runtime::windows::WindowHost::of(ctx).viewport_of(id).unwrap_or(ctx.viewport_id());
+    let window_viewport = craft::ui::runtime::windows::WindowHost::of(ctx)
+        .viewport_of(id)
+        .unwrap_or(ctx.viewport_id());
     crate::widgets::register_response_in(window_viewport, "dialog:window", output.response.rect, &output.response);
     ctx.memory_mut(|memory| memory.set_modal_layer(output.response.layer_id));
     if !own_window

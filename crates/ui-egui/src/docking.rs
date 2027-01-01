@@ -9,7 +9,7 @@ use craft::behavior::dock::{
 use craft::behavior::{Axis, CancelReason};
 use craft::ui::contract::{Bind, BodyCx, DropMark, DropOperation, DropTarget, DropZone, PlainData, SizeLimits, Tracked};
 use craft::ui::docking::{
-    DockConfig, DockDrag, DockPanels, DockSides, DockSizes, DockTargets, DragUnit, FloatSpace, GroupAt, IconicSizes, PanelSpec, PanelSpecs, Placing,
+    DockConfig, DockDrag, DockPanels, DockSizes, DockTargets, DragUnit, FloatSpace, GroupAt, IconicSizes, PanelSpec, PanelSpecs, Placing,
     WindowColumn, float_drop, placed_rect, resolve_drop,
 };
 use craft::ui::patterns::dock::DockArea;
@@ -1629,7 +1629,7 @@ fn specs() -> Arc<Tracked<Specs>> {
 /// (the framework decides; inside the app window elsewhere). They had no OS windows before the
 /// framework grew them, which is why this once forced `native_windows(false)`.
 fn dock_config() -> DockConfig {
-    DockConfig::default().side_edge_zones(false).new_dock_zones(true).new_dock_edges(DockSides::ALL).close_others_item(true).native_windows(true)
+    DockConfig::default().side_edge_zones(false).new_dock_zones(true).close_others_item(true).native_windows(true)
 }
 
 /// The panel bodies, and the photo view's place: the photo is drawn after the dock, so tool and

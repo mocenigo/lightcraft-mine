@@ -36,10 +36,12 @@ fn harness() -> Harness<'static, LightcraftApp> {
     // The framework runtime is installed before the first pass, as the app's host does, and with it the
     // immediate viewport renderer a host that opens windows of their own installs: without one egui
     // embeds every mount and the framework's mount guard refuses it. An embedding host never consults it.
-    let mut builder = Harness::builder().with_size(vec2(1500.0, 950.0)).with_context_setup(|ctx| {
-        LightcraftApp::new(lightcraft_engine::Session::new(), Services::default()).install_framework(ctx);
-        egui::Context::set_immediate_viewport_renderer(render_child);
-    });
+    let mut builder = Harness::builder()
+        .with_size(vec2(1500.0, 950.0))
+        .with_context_setup(|ctx| {
+            LightcraftApp::new(lightcraft_engine::Session::new(), Services::default()).install_framework(ctx);
+            egui::Context::set_immediate_viewport_renderer(render_child);
+        });
     if lightcraft_engine::CRAFT_FONTS.is_empty() {
         builder = builder.allow_missing_glyphs();
     }
@@ -125,10 +127,9 @@ fn dim_layer() -> egui::LayerId {
 /// reach a mounted dialog.
 #[cfg(target_os = "macos")]
 fn window_widget(h: &Harness<'_, LightcraftApp>, id: &str) -> Option<(egui::ViewportId, egui::Rect)> {
-    h.state()
-        .window_widgets
-        .iter()
-        .find_map(|(viewport, (rects, _))| rects.iter().rev().find(|(widget, _)| widget == id).map(|(_, rect)| (*viewport, *rect)))
+    h.state().window_widgets.iter().find_map(|(viewport, (rects, _))| {
+        rects.iter().rev().find(|(widget, _)| widget == id).map(|(_, rect)| (*viewport, *rect))
+    })
 }
 
 /// On a host that opens windows of its own — egui not embedding viewports, as the desktop host sets —
