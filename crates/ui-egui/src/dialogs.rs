@@ -2709,9 +2709,8 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
         // Register in the window About mounted in, when it mounted one (the id fix makes
         // viewport_of resolve here); headless and layer-fallback hosts resolve none and keep the
         // caller's registry, byte-identical to register_response.
-        let about_viewport = craft::ui::runtime::windows::WindowHost::of(root.ctx())
-            .viewport_of(dialog_id(&Dialog::About))
-            .unwrap_or(root.ctx().viewport_id());
+        let about_viewport =
+            craft::ui::runtime::windows::WindowHost::of(root.ctx()).viewport_of(dialog_id(&Dialog::About)).unwrap_or(root.ctx().viewport_id());
         crate::widgets::register_response_in(about_viewport, "dialog:window", out.response.rect, &out.response);
         let ok = [crate::i18n::tr("OK"), crate::i18n::tr("Close")];
         if let Some(element) = record.iter().flat_map(|record| record.elements.iter()).find(|element| {

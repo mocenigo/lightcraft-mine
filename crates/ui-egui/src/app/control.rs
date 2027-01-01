@@ -526,11 +526,7 @@ impl LightcraftApp {
     /// delivered. A withdrawn step (its window closed, or the input was withdrawn) fails the
     /// gesture instead of reporting a delivery that never ran.
     pub(crate) fn reply_injected_gestures(&mut self, ctx: &egui::Context) {
-        if !self
-            .pending_gestures
-            .iter()
-            .any(|gesture| gesture.viewport != egui::ViewportId::ROOT && gesture.resolved_pass.is_some())
-        {
+        if !self.pending_gestures.iter().any(|gesture| gesture.viewport != egui::ViewportId::ROOT && gesture.resolved_pass.is_some()) {
             return;
         }
         let host = craft::ui::runtime::windows::WindowHost::of(ctx);

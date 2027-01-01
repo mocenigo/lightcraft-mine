@@ -361,17 +361,9 @@ fn the_settings_menu_moves_a_scope_from_the_keyboard_and_says_so() {
     // group's tab strip above the panel body — so the focus no longer sits inside the panel's own
     // rect. The intent is unchanged: the focus followed the scope into the floating window that
     // now holds it.
-    let index = workspace
-        .layout()
-        .floating
-        .iter()
-        .position(|window| window.contains(&Panel::Vectorscope))
-        .expect("a floating scope");
+    let index = workspace.layout().floating.iter().position(|window| window.contains(&Panel::Vectorscope)).expect("a floating scope");
     let chain = format!("{focus:?}");
-    assert!(
-        chain.contains(&format!("(\"floating\", {index})")),
-        "the focus followed the scope into its floating window: {chain}"
-    );
+    assert!(chain.contains(&format!("(\"floating\", {index})")), "the focus followed the scope into its floating window: {chain}");
 }
 
 #[test]
