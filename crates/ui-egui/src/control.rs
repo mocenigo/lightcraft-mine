@@ -1364,7 +1364,7 @@ fn inject_into_window(
                 egui::pos2(f("x").unwrap_or(0.0) as f32, f("y").unwrap_or(0.0) as f32),
                 egui::pos2(f("toX").unwrap_or(0.0) as f32, f("toY").unwrap_or(0.0) as f32),
             );
-            let steps = p.get("steps").and_then(Value::as_u64).unwrap_or(10).min(MAX_DRAG_STEPS).max(1);
+            let steps = p.get("steps").and_then(Value::as_u64).unwrap_or(10).clamp(1, MAX_DRAG_STEPS);
             let m = mods();
             host.inject_click(viewport, from, craft::behavior::PointerButton::Primary, 1, m, true);
             for i in 1..=steps {
@@ -1461,7 +1461,7 @@ fn inject_into_window(
                         f("toX").map(|v| v as f32).unwrap_or(at.x + f("dx").unwrap_or(0.0) as f32),
                         f("toY").map(|v| v as f32).unwrap_or(at.y + f("dy").unwrap_or(0.0) as f32),
                     );
-                    let steps = p.get("steps").and_then(Value::as_u64).unwrap_or(10).min(MAX_DRAG_STEPS).max(1);
+                    let steps = p.get("steps").and_then(Value::as_u64).unwrap_or(10).clamp(1, MAX_DRAG_STEPS);
                     host.inject_click(viewport, at, craft::behavior::PointerButton::Primary, 1, m, true);
                     for i in 1..=steps {
                         let t = i as f32 / steps as f32;
@@ -1927,7 +1927,7 @@ mod window_target_tests {
         assert_eq!(widget_hit_in(&app, "button:dialog", other), None);
         // The visibility check reads the hit's own clipped rect for another window.
         let hit = crate::widgets::WidgetHit {
-            id: egui::Id::new("button:dialog"),
+            id: egui::Id::unique("button:dialog"),
             layer_id: egui::LayerId::background(),
             interact_rect: other_rect,
             enabled: true,
