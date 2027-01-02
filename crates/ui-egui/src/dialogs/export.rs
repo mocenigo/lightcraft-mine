@@ -4,6 +4,10 @@ use super::{ControlSpec, LightcraftApp, Section, SettingsGroup, Tokens, Track};
 mod core;
 pub(crate) mod size_estimate;
 
+/// The size Export opens at: wide enough for its widest page (the watermark preview), with the body scrolling in the
+/// room the window leaves rather than feeding that room back into the window's size.
+pub(crate) const WINDOW_SIZE: [f32; 2] = [615.2, 560.0];
+
 /// Copy the active photo with the current draft. Leave the file export open and unchanged.
 pub(super) fn copy_photo(app: &mut LightcraftApp, ctx: &egui::Context, dlg: &super::Dialog) {
     use lightcraft_engine::export::{ExportOptions, MetadataPolicy};

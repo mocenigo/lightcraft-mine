@@ -75,10 +75,12 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
     let mode = if kind.is_dark() { craft::theme::Mode::Dark } else { craft::theme::Mode::Light };
     let outside = app.ui.settings.close_dialogs_outside;
     let title_bar = super::title_bar_band(app);
-    let popup_was_open =
-        egui::Popup::is_any_open(ctx) || craft::ui::runtime::overlay::family(ctx, egui::Id::unique("lightcraft.keyword-set")).len() > 1;
+    let id = egui::Id::unique("lightcraft.keyword-set");
+    let popup_was_open = egui::Popup::is_any_open(ctx) || craft::ui::runtime::overlay::family(ctx, id).len() > 1;
     let mut output = None;
+    let mut own_window = false;
     egui::Area::new(egui::Id::unique("keyword-set-host")).fixed_pos(ctx.content_rect().min).show(ctx, |ui| {
+        own_window = super::opens_own_window(ui);
         let key = egui::Id::unique("keyword-set-inspect");
         let (_, record) = craft::ui::runtime::inspect::record(ui, key, |ui| {
             Stack::new().theme(ThemeScope::new().mode(mode)).show(ui, |ui, _| {
@@ -90,12 +92,17 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
                         .closable(false)
                         .opened(Bind::given(true))
                         .shaped(|dialog| {
-                            dialog.id(egui::Id::unique("lightcraft.keyword-set")).enabled(!blocked).overlay(|mut overlay| {
-                                // LightCraft dismisses only a primary press-and-release outside,
-                                // excluding the integrated titlebar; the shared helper below owns it.
-                                overlay.dismiss = overlay.dismiss.outside(Outside::Keep);
-                                overlay
-                            })
+                            dialog
+                                .id(id)
+                                .enabled(!blocked)
+                                .overlay(|mut overlay| {
+                                    // LightCraft dismisses only a primary press-and-release outside,
+                                    // excluding the integrated titlebar; the shared helper below owns it.
+                                    overlay.dismiss = overlay.dismiss.outside(Outside::Keep);
+                                    overlay
+                                })
+                                // An OS window of its own where the host and policy open windows; the layer is the fallback.
+                                .viewport_with(super::native_modal_window_spec())
                         })
                         .show(ui, |ui, cx, draft| {
                             if body(ui, draft, replacing) {
@@ -108,6 +115,8 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
                 );
             });
         });
+        // Computed before the element loop below, whose `let id` shadows this dialog id.
+        let window_viewport = craft::ui::runtime::windows::WindowHost::of(ctx).viewport_of(id).unwrap_or(ctx.viewport_id());
         // Keep existing automation ids, but derive their hit areas from the framework's actual
         // accessible footer buttons, never guessed coordinates or invisible surrogate controls.
         if let Some(record) = record {
@@ -128,15 +137,19 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
                     response.id = element.id;
                     response.rect = rect;
                     response.interact_rect = rect;
-                    crate::widgets::register_response(id, rect, &response);
+                    crate::widgets::register_response_in(window_viewport, id, rect, &response);
                 }
             }
         }
     });
     let Some(output) = output else { return };
-    crate::widgets::register_response("dialog:window", output.response.rect, &output.response);
+    let window_viewport = craft::ui::runtime::windows::WindowHost::of(ctx).viewport_of(id).unwrap_or(ctx.viewport_id());
+    crate::widgets::register_response_in(window_viewport, "dialog:window", output.response.rect, &output.response);
     ctx.memory_mut(|memory| memory.set_modal_layer(output.response.layer_id));
-    if !popup_was_open && let Some(band) = title_bar {
+    if !own_window
+        && !popup_was_open
+        && let Some(band) = title_bar
+    {
         super::title_bar_handle(ctx, band, output.response.rect);
     }
     if let Dialog::KeywordSet { name, slots, as_new, .. } = &mut dialog {

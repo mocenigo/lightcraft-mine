@@ -848,7 +848,11 @@ fn build_framework_theme(kind: ThemeKind) -> Option<craft::theme::ThemeDef> {
         (C::LineControlEdge, t.button_border),
         (C::StateHover, t.hover),
         (C::StatePressed, t.pressed),
-        (C::AccentSolid, t.accent),
+        // upstream split the old accent.solid into these; the app's one accent colour feeds them all
+        (C::AccentIndicator, t.accent),
+        (C::AccentFill, t.accent),
+        (C::AccentText, t.accent),
+        (C::AccentBorder, t.accent),
     ] {
         pins.colors.insert(token, Rgba::from(color));
     }
@@ -1292,7 +1296,14 @@ mod tests {
             let theme = framework_theme(kind).expect("a framework theme");
             let t = Tokens::for_kind(kind);
             let pins = if kind.is_dark() { &theme.pins.dark } else { &theme.pins.light };
-            for (token, color) in [(ColorToken::SurfacePanel, t.chrome), (ColorToken::TextNormal, t.text), (ColorToken::AccentSolid, t.accent)] {
+            for (token, color) in [
+                (ColorToken::SurfacePanel, t.chrome),
+                (ColorToken::TextNormal, t.text),
+                (ColorToken::AccentFill, t.accent),
+                (ColorToken::AccentIndicator, t.accent),
+                (ColorToken::AccentText, t.accent),
+                (ColorToken::AccentBorder, t.accent),
+            ] {
                 assert_eq!(pins.get(token), Some(Rgba::from(color)), "{kind:?}: {}", token.path());
             }
             assert_eq!(pins.get(ColorToken::SurfaceScrim).map(Rgba::a), Some(SCRIM_ALPHA), "{kind:?}: one dim behind every dialog");

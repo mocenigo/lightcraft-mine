@@ -212,6 +212,34 @@ pub struct Registry {
     occurrences: std::collections::HashMap<String, usize>,
 }
 
+/// The automation registrations of one frame's other windows, by viewport: each window's widget
+/// rects and hit owners in its own points, kept apart from the main window's registry. An
+/// immediate viewport's body draws nested in the main window's pass, in its own coordinates, so
+/// without this split its rects would mix into the main window's list.
+pub type WindowWidgets = std::collections::HashMap<egui::ViewportId, (Vec<(String, Rect)>, Vec<(String, WidgetHit)>)>;
+
+/// The automation registry of the viewport the caller draws in, for one closure. The main window
+/// keeps the original registry under `lc-registry` (read directly by the docking code); another
+/// window's registrations go into a per-viewport map under `lc-registry-windows`.
+fn with_registry<R>(ctx: &egui::Context, f: impl FnOnce(&mut Registry) -> R) -> R {
+    with_registry_in(ctx.viewport_id(), ctx, f)
+}
+
+/// [`with_registry`] publishing in `viewport`'s registry instead of the viewport the caller draws
+/// in: the automation registrations of a window other than the caller's (a natively mounted
+/// dialog's widgets, recorded from the main window's pass after the dialog's show returned).
+fn with_registry_in<R>(viewport: egui::ViewportId, ctx: &egui::Context, f: impl FnOnce(&mut Registry) -> R) -> R {
+    ctx.data_mut(|d| {
+        if viewport == egui::ViewportId::ROOT {
+            f(d.get_temp_mut_or_default::<Registry>(egui::Id::unique("lc-registry")))
+        } else {
+            f(d.get_temp_mut_or_default::<std::collections::HashMap<egui::ViewportId, Registry>>(egui::Id::unique("lc-registry-windows"))
+                .entry(viewport)
+                .or_default())
+        }
+    })
+}
+
 /// Record a widget's automation id and screen rect for this frame, and register a hover probe at
 /// the same rectangle in the current UI layer.
 ///
@@ -228,12 +256,10 @@ pub fn register(ui: &egui::Ui, id: impl Into<String>, rect: Rect) {
 /// Adds guidance to the existing hover-only automation probe; never creates a second hit owner.
 pub(crate) fn register_with_tooltip(ui: &egui::Ui, id: impl Into<String>, rect: Rect, hint: Option<&str>) {
     let ctx = ui.ctx();
-    let registry = egui::Id::unique("lc-registry");
     let id = id.into();
     // Stable across frames even when unrelated widgets come and go: the probe id names the
     // automation id (and a duplicate occurrence of the same id in this pass), not its position.
-    let duplicate = ctx.data_mut(|d| {
-        let registry = d.get_temp_mut_or_default::<Registry>(registry);
+    let duplicate = with_registry(ctx, |registry| {
         let occurrence = registry.occurrences.entry(id.clone()).or_insert(0);
         let duplicate = *occurrence;
         *occurrence = occurrence.saturating_add(1);
@@ -247,8 +273,7 @@ pub(crate) fn register_with_tooltip(ui: &egui::Ui, id: impl Into<String>, rect: 
         }
         WidgetHit { id, layer_id: response.layer_id, interact_rect: response.interact_rect, enabled: response.enabled() }
     });
-    ctx.data_mut(|d| {
-        let registry = d.get_temp_mut_or_default::<Registry>(registry);
+    with_registry(ctx, |registry| {
         registry.rects.push((id.clone(), rect));
         if let Some(hit) = hit {
             registry.hits.push((id, hit));
@@ -265,12 +290,28 @@ pub fn register_response(id: impl Into<String>, rect: Rect, response: &egui::Res
     register_hit(&response.ctx, id, rect, hit);
 }
 
+/// [`register_response`] publishing in `viewport`'s registry rather than the caller's: for a
+/// dialog mounted in an OS window of its own, whose widgets the main window's pass records after
+/// the dialog's show returned. Pass the mount `WindowHost::viewport_of` resolved; ROOT keeps
+/// [`register_response`]'s behavior, so a host where no viewport mounts (headless, web, a
+/// layer-fallback dialog) is byte-identical.
+pub(crate) fn register_response_in(viewport: egui::ViewportId, id: impl Into<String>, rect: Rect, response: &egui::Response) {
+    let hit = WidgetHit { id: response.id, layer_id: response.layer_id, interact_rect: response.interact_rect, enabled: response.enabled() };
+    register_hit_in(viewport, &response.ctx, id, rect, hit);
+}
+
 /// [`register_response`] from a recorded [`WidgetHit`] and the context to publish in, for a caller that holds no
 /// `egui::Response` (a stored one would keep its `Context` alive from the context's own memory).
 pub(crate) fn register_hit(ctx: &egui::Context, id: impl Into<String>, rect: Rect, hit: WidgetHit) {
+    register_hit_in(ctx.viewport_id(), ctx, id, rect, hit);
+}
+
+/// [`register_hit`] publishing in `viewport`'s registry rather than the caller's — for a dialog
+/// mounted in an OS window of its own, whose widgets the main window's pass records after the
+/// dialog's show returned. ROOT keeps the main window's registry, as [`register_hit`] does.
+pub(crate) fn register_hit_in(viewport: egui::ViewportId, ctx: &egui::Context, id: impl Into<String>, rect: Rect, hit: WidgetHit) {
     let id = id.into();
-    ctx.data_mut(|d| {
-        let registry = d.get_temp_mut_or_default::<Registry>(egui::Id::unique("lc-registry"));
+    with_registry_in(viewport, ctx, |registry| {
         registry.rects.push((id.clone(), rect));
         registry.hits.push((id, hit));
     });
@@ -330,8 +371,7 @@ pub(crate) fn same_pass_click(response: &egui::Response) -> bool {
 /// Adds `response` (its id, layer and clipped rect) as a second hit owner of the widget registered as `id`, without a
 /// second rectangle: for a widget whose own response and one of its parts both name it (a text field and its text).
 pub(crate) fn add_hit(id: &str, response: &egui::Response) {
-    response.ctx.data_mut(|d| {
-        let registry = d.get_temp_mut_or_default::<Registry>(egui::Id::unique("lc-registry"));
+    with_registry(&response.ctx, |registry| {
         registry.hits.push((
             id.to_owned(),
             WidgetHit { id: response.id, layer_id: response.layer_id, interact_rect: response.interact_rect, enabled: response.enabled() },
@@ -343,7 +383,7 @@ pub(crate) fn add_hit(id: &str, response: &egui::Response) {
 /// drop card). `ui.clickWidget` will not press it: there is no widget hit to own the press.
 pub fn register_geometry(ctx: &egui::Context, id: impl Into<String>, rect: Rect) {
     let id = id.into();
-    ctx.data_mut(|d| d.get_temp_mut_or_default::<Registry>(egui::Id::unique("lc-registry")).rects.push((id, rect)));
+    with_registry(ctx, |registry| registry.rects.push((id, rect)));
 }
 
 /// Esc was handled this frame by something nested (an open popup closed on it): containers such
@@ -358,9 +398,10 @@ pub fn escape_taken(ctx: &egui::Context) -> bool {
     ctx.data(|d| d.get_temp::<u64>(egui::Id::unique("lc-escape-taken"))) == Some(ctx.cumulative_frame_nr())
 }
 
-/// Whether a widget whose automation id starts with `prefix` was drawn so far in this pass.
+/// Whether a widget whose automation id starts with `prefix` was drawn so far in this pass, in
+/// the viewport the caller draws in.
 pub(crate) fn drawn(ctx: &egui::Context, prefix: &str) -> bool {
-    ctx.data_mut(|d| d.get_temp_mut_or_default::<Registry>(egui::Id::unique("lc-registry")).rects.iter().any(|(id, _)| id.starts_with(prefix)))
+    with_registry(ctx, |registry| registry.rects.iter().any(|(id, _)| id.starts_with(prefix)))
 }
 
 /// Take this pass's registered rectangles and their egui hit owners. The app publishes both only
@@ -368,6 +409,17 @@ pub(crate) fn drawn(ctx: &egui::Context, prefix: &str) -> bool {
 pub fn take_registries(ctx: &egui::Context) -> (Vec<(String, Rect)>, Vec<(String, WidgetHit)>) {
     let registry = ctx.data_mut(|d| std::mem::take(d.get_temp_mut_or_default::<Registry>(egui::Id::unique("lc-registry"))));
     (registry.rects, registry.hits)
+}
+
+/// Take the other windows' registrations of this pass, by viewport. Drained at the same points as
+/// [`take_registries`]; the app publishes them only for a completed, nondiscarded pass.
+pub fn take_window_registries(ctx: &egui::Context) -> WindowWidgets {
+    ctx.data_mut(|d| {
+        std::mem::take(d.get_temp_mut_or_default::<std::collections::HashMap<egui::ViewportId, Registry>>(egui::Id::unique("lc-registry-windows")))
+            .into_iter()
+            .map(|(viewport, registry)| (viewport, (registry.rects, registry.hits)))
+            .collect()
+    })
 }
 
 /// Take only the registered rectangles (for unit tests that inspect layout).

@@ -81,6 +81,8 @@ pub(super) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
                 }
             }
         })
+        // An OS window of its own where the host and policy open windows; the layer above is the fallback.
+        .viewport_with(super::native_modal_window_spec())
         .show(root, |ui, _| {
             // the dialog is as wide as its body asks: a fixed width, not the whole window
             ui.set_width(crate::panels::mask_effects::SAVE_BODY_WIDTH);
@@ -93,8 +95,13 @@ pub(super) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
     if root.is_sizing_pass() || craft::ui::runtime::measure::active(&ctx) {
         return;
     }
-    crate::widgets::register_response("dialog:window", output.response.rect, &output.response);
-    if !popup_was_open && let Some(band) = title_bar {
+    // Register in the window the dialog mounted in, when it mounted one; layer-fallback hosts keep the caller's registry.
+    let window_viewport = craft::ui::runtime::windows::WindowHost::of(&ctx).viewport_of(owner()).unwrap_or(ctx.viewport_id());
+    crate::widgets::register_response_in(window_viewport, "dialog:window", output.response.rect, &output.response);
+    if !super::opens_own_window(root)
+        && !popup_was_open
+        && let Some(band) = title_bar
+    {
         super::title_bar_handle(&ctx, band, output.response.rect);
     }
     if blocked {

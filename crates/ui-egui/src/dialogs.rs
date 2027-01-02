@@ -519,26 +519,31 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
     let mut raw_blocked = blocked || held || crate::panels::library_problem::blocks_dialog_input(app);
     let real = !host.is_sizing_pass() && !craft::ui::runtime::measure::active(&ctx);
     let t = Tokens::get(&ctx);
-    let screen = ctx.content_rect();
+    let id = dialog_id(&dlg);
     let title_bar = title_bar_band(app);
     let title = dialog_title(app, &dlg);
     // The import review can be resized (its photo grid takes the room).
     let import = matches!(dlg, Dialog::Import { .. });
     // The Print dialog sizes itself to the window and scrolls its settings column on its own.
     let print = matches!(dlg, Dialog::Print);
-    // Settings keeps its top edge, and the widest it has been, while tabs of different sizes are shown, so its tab
-    // row stays where it is (centred like the others, the row jumped with each tab's height)
+    // Settings keeps its top edge while tabs of different sizes are shown, so its tab row stays where it is
+    // (centred like the others, the row jumped with each tab's height); its width is the explicit size below.
     let settings = matches!(dlg, Dialog::Settings { .. });
+    let export = matches!(dlg, Dialog::Export { .. });
+    // Every dialog mounts in an OS window of its own where the host and the per-OS policy open windows; this says
+    // whether that window will actually open this pass, so the in-layer presentation assumptions (the dim, the
+    // title-bar handle) follow the mount the framework will take, including its fallback.
+    let own_window = opens_own_window(host);
+    // Once the dialog's own window has reported its room, its body is laid out in that room, not in the main window's.
+    let screen = dialog_screen(&ctx, id, own_window);
     let top = (screen.height() * 0.08).clamp(DIALOG_SCREEN_MARGIN, 96.0);
     // Every dialog fits the window (#781): the framework scrolls a body that doesn't. Settings is never taller than
     // `body_max`, so its tab bar stays put and its pages scroll by themselves.
-    let id = dialog_id(&dlg);
     // The dialog's title bar, padding and footer as measured last time it was shown (never less than the guess).
     let chrome_id = id.with("chrome");
     let chrome = ctx.data(|d| d.get_temp::<f32>(chrome_id)).unwrap_or(DIALOG_CHROME_GUESS).max(DIALOG_CHROME_GUESS);
-    let body_max =
-        if settings { screen.height() - top - DIALOG_SCREEN_MARGIN - chrome } else { screen.height() - 2.0 * DIALOG_SCREEN_MARGIN - chrome }
-            .max(DIALOG_MIN_BODY);
+    let chrome = measured_chrome(&ctx, id, settings, chrome);
+    let body_max = body_room(screen, top, chrome, own_window, settings);
     // A press held from before this dialog was shown (on the dialog it replaced, or on the window under it) is not
     // this dialog's either: its release must not land on what this dialog put under the pointer.
     let shown_id = egui::Id::unique("lightcraft.dialog.shown-id");
@@ -558,24 +563,33 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
         ctx.data_mut(|d| d.insert_temp(speculative_id, true));
         raw_blocked = true;
     }
-    let widest_id = id.with("widest");
-    let widest = if settings { ctx.data(|d| d.get_temp::<f32>(widest_id)).unwrap_or(0.0).min(screen.width() * 0.9) } else { 0.0 };
-    // (the body's width: the dialog's padding comes on top of it)
-    let room = screen.width() - 2.0 * DIALOG_SCREEN_MARGIN - DIALOG_PADDING;
-    let width = dialog_width(&dlg).min(room).max(widest).max(1.0);
+    // (the body's width: the dialog's padding comes on top of it; an own window has no outer screen margin)
+    let room = screen.width() - if own_window { 0.0 } else { 2.0 * DIALOG_SCREEN_MARGIN } - DIALOG_PADDING;
+    let width = dialog_width(&dlg).min(room).max(1.0);
     // As the old window did, the dialog starts at its width and grows to what its content needs, never to the
-    // window's: a field that fills the width it is given fills the dialog's.
+    // window's: a field that fills the width it is given fills the dialog's. Not Settings: its dialog keeps an
+    // explicit size (#7444), so its body takes the room the dialog actually has, never a width its content
+    // once needed — what the filter finds is clipped at the window's edge, not remembered.
     let grown_id = id.with("grown");
-    let grown = ctx.data(|d| d.get_temp::<f32>(grown_id)).unwrap_or(0.0).min(room);
+    let grown = if settings { 0.0 } else { ctx.data(|d| d.get_temp::<f32>(grown_id)).unwrap_or(0.0).min(room) };
     let max_width = width.max(grown);
     // before the dialog: drawing it closes a dropdown the key or click lands outside of
     let popup_was_open = egui::Popup::is_any_open(&ctx) || popup_open(&ctx);
     let mut footer = Footer::of(app, &dlg);
     let copying = crate::export_task::is_copying(app);
     let (informational, ok_at) = (footer.informational, footer.ok);
+    // On macOS a dialog in an OS window of its own has the red close light: the dialogs that only show
+    // something draw no in-content Close of their own there (the owner's rules) — the window's chrome
+    // closes them. In the in-layer fallback the row stays: it has no light to close with.
+    if own_window && cfg!(target_os = "macos") && informational {
+        footer.buttons.clear();
+        footer.ok = None;
+    }
     // The backdrop dims the window under the dialog. Like a macOS sheet, the dialog leaves the integrated title bar
-    // lit: the window buttons the OS draws over it do not dim. It is an area below the dialog's layer.
-    if real {
+    // lit: the window buttons the OS draws over it do not dim. It is an area below the dialog's layer. Not under a
+    // dialog in an OS window of its own: that window floats above the main one, which the framework already blocks
+    // as app-modal, so there is nothing under the dialog to dim.
+    if real && !own_window {
         egui::Area::new(egui::Id::unique("dialog-dim")).order(egui::Order::Middle).fixed_pos(screen.min).interactable(false).show(&ctx, |ui| {
             ui.painter().rect_filled(below_title_bar(screen, title_bar), 0.0, crate::theme::Tokens::get(ui.ctx()).shade(crate::theme::SCRIM_ALPHA));
         });
@@ -621,11 +635,15 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
         });
     }
     // Every dialog may take the window less its margins (#781), as the old window did, rather than the framework's
-    // share of it: Settings' pages and the Print layout are as wide as they were.
-    let share = craft::ui::contract::overlay::ViewportShare::new(
-        (1.0 - 2.0 * DIALOG_SCREEN_MARGIN / screen.width().max(1.0)).clamp(0.5, 1.0),
-        (1.0 - 2.0 * DIALOG_SCREEN_MARGIN / screen.height().max(1.0)).clamp(0.5, 1.0),
-    );
+    // share of it: Settings' pages and the Print layout are as wide as they were. An own window is the whole viewport.
+    let share = if own_window {
+        craft::ui::contract::overlay::ViewportShare::new(1.0, 1.0)
+    } else {
+        craft::ui::contract::overlay::ViewportShare::new(
+            (1.0 - 2.0 * DIALOG_SCREEN_MARGIN / screen.width().max(1.0)).clamp(0.5, 1.0),
+            (1.0 - 2.0 * DIALOG_SCREEN_MARGIN / screen.height().max(1.0)).clamp(0.5, 1.0),
+        )
+    };
     // The app dims the window under the dialog itself ("dialog-dim" above), leaving the integrated title bar lit like a
     // macOS sheet: the framework's own scrim would dim the bar too.
     dialog = dialog
@@ -638,7 +656,28 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
         dialog = dialog.resizable(true).overlay(|overlay| overlay.size(egui::vec2(crate::import::DIALOG_SIZE[0], crate::import::DIALOG_SIZE[1])));
     }
     if settings {
-        dialog = dialog.first_place(egui::pos2(screen.center().x, screen.top() + top), egui::Align2::CENTER_TOP);
+        // An explicit size on a resizable fit (#7444): the dialog no longer sizes itself from its measured
+        // content, so typing in the filter — what it finds is a different width and height every keystroke —
+        // cannot resize it. The size is `settings::dialog_size`: the chrome, the filter row and the tab bar
+        // as last measured, and the room the window leaves; none of these the filter changes. The grips
+        // stay as they were, and a size the user drags to is kept as before.
+        let rows = self::settings::rows(&ctx).unwrap_or(self::settings::ROWS_GUESS);
+        let size = self::settings::dialog_size(chrome, rows, body_max);
+        // Until the body has shown the room it actually has, the page is sized to the room this size leaves.
+        if ctx.data(|d| d.get_temp::<egui::Vec2>(id.with("settings-body-room"))).is_none() {
+            ctx.data_mut(|d| d.insert_temp(id.with("settings-body-room"), egui::vec2(size.x - DIALOG_PADDING, size.y - chrome)));
+        }
+        dialog = dialog
+            .first_place(egui::pos2(screen.center().x, screen.top() + top), egui::Align2::CENTER_TOP)
+            .resizable(true)
+            .overlay(|overlay| overlay.size(size));
+    }
+    if export && own_window {
+        // An explicit opening size on a resizable fit, for the OS window of its own only: the window no longer
+        // chases the room its scrolling body takes in it, which collapsed it to the title bar one chrome height
+        // per frame. The framework scrolls the body in the room the window leaves, and a size the user drags to
+        // is kept. In the in-layer fallback the dialog keeps sizing to its content, as before.
+        dialog = dialog.resizable(true).overlay(|overlay| overlay.size(egui::vec2(self::export::WINDOW_SIZE[0], self::export::WINDOW_SIZE[1])));
     }
     // A covered dialog takes no keys: its focused field must not read the Escape or the typing meant for what covers it.
     let withheld: Vec<egui::Event> = if raw_blocked {
@@ -652,6 +691,16 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
     } else {
         Vec::new()
     };
+    // Every dialog opens in an OS window of its own, with the OS's frame and title bar, where the host and the
+    // per-OS policy open windows; where one cannot open — headless and web hosts embed viewports, a full-screen or
+    // Wayland-maximized main window covers its opener, a window failed to attach — the framework keeps the
+    // layer shaped above as the fallback, title row included. Called last, after every setting that shapes
+    // the layer. Palette level: the window stays above the app's own windows while the app is active,
+    // so clicking a main window must not send it to the background and back, and behind other apps'
+    // windows once the app is away.
+    if own_window {
+        dialog = dialog.viewport_with(native_modal_window_spec());
+    }
     let output = dialog
         .show(host, |ui, _| {
             let real = !ui.is_sizing_pass() && !craft::ui::runtime::measure::active(ui.ctx());
@@ -659,6 +708,12 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
                 shown_layer.set(Some(ui.layer_id()));
                 // The body's visible part, between the title and the footer.
                 crate::widgets::register_geometry(ui.ctx(), "dialog:body", ui.clip_rect());
+                if settings {
+                    // The room the body actually has (the dialog's explicit size less its chrome), read back
+                    // so the page is sized to it — width and height — and never overflows into the dialog's own
+                    // scroll, and so the chrome is measured as the window less this room.
+                    ctx.data_mut(|d| d.insert_temp(id.with("settings-body-room"), ui.clip_rect().size()));
+                }
             }
             if import {
                 // The review is as large as its window (it can be resized): its body takes the width the dialog gives
@@ -667,13 +722,27 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
                 let window_h = ctx.data(|d| d.get_temp::<f32>(id.with("window-height"))).unwrap_or(crate::import::DIALOG_SIZE[1]);
                 let room = (window_h - chrome).min(body_max).max(DIALOG_MIN_BODY);
                 crate::import::note_body_room(ui, room);
+            } else if settings {
+                // The body takes the width the dialog actually has (read back above), so a page never lays out
+                // wider than the window: what the filter finds clips at the window's edge, and the filter field,
+                // the tab bar and the pages under it keep their layout (#7444).
+                let body_room = ctx.data(|d| d.get_temp::<egui::Vec2>(id.with("settings-body-room"))).map_or(width, |r| r.x);
+                ui.set_min_width(body_room);
+                ui.set_max_width(body_room);
             } else {
                 ui.set_min_width(width);
                 ui.set_max_width(max_width);
             }
             ui.spacing_mut().item_spacing.y = craft::ui::runtime::env::Env::of(ui).tokens.space.gap.item;
             // (the import review and Print size their own lists to the dialog)
-            fit_lists(ui, !import && !print, body_max, |ui| dialog_content(app, ui, &t, body_max, &mut confirm, &mut close, &mut dlg));
+            // Settings' page is sized to the room its dialog actually has (read back above), not only to what
+            // the window leaves: the dialog's own scroll must never take the tab bar with it.
+            let content_max = if settings {
+                body_max.min(ctx.data(|d| d.get_temp::<egui::Vec2>(id.with("settings-body-room"))).map_or(body_max, |r| r.y))
+            } else {
+                body_max
+            };
+            fit_lists(ui, !import && !print, body_max, |ui| dialog_content(app, ui, &t, content_max, &mut confirm, &mut close, &mut dlg));
             if real {
                 content_w = ui.min_rect().width();
                 content_h = ui.min_rect().height();
@@ -689,32 +758,39 @@ fn shell(app: &mut LightcraftApp, host: &mut egui::Ui, blocked: bool) {
     }
     // The window's hit belongs to the dialog's own layer, where its controls are.
     let layer = shown_layer.get().unwrap_or_else(|| framework_dialog_layer(id));
-    // The dialog's own rect is its layer's: the area the overlay host shows it in.
-    let window_rect = ctx.memory(|m| m.area_rect(layer.id)).unwrap_or(output.response.rect);
+    // The dialog's own rect is its layer's in the main window; in an own viewport the response is the window's rect —
+    // the layer id is shared with the main window's background layer, whose area rect is not the dialog's.
+    let window_rect = if own_window { output.response.rect } else { ctx.memory(|m| m.area_rect(layer.id)).unwrap_or(output.response.rect) };
     let mut window = output.response.clone();
     window.layer_id = layer;
     window.rect = window_rect;
     window.interact_rect = window_rect;
-    crate::widgets::register_response("dialog:window", window.rect, &window);
-    if import && ctx.data(|d| d.get_temp::<f32>(id.with("window-height"))).is_none_or(|h| (h - window_rect.height()).abs() > 0.5) {
+    // Register in the window the dialog mounted in, when it mounted one (viewport_of resolves now
+    // that every dialog registers .id(dialog_id(&dlg))); headless and layer-fallback hosts resolve
+    // none and keep the caller's registry, byte-identical to register_response.
+    let window_viewport = craft::ui::runtime::windows::WindowHost::of(&ctx).viewport_of(id).unwrap_or(ctx.viewport_id());
+    crate::widgets::register_response_in(window_viewport, "dialog:window", window.rect, &window);
+    if (import || settings) && ctx.data(|d| d.get_temp::<f32>(id.with("window-height"))).is_none_or(|h| (h - window_rect.height()).abs() > 0.5) {
         ctx.data_mut(|d| d.insert_temp(id.with("window-height"), window_rect.height()));
         ctx.request_repaint();
     }
-    if settings && content_w > widest + 0.5 {
-        ctx.data_mut(|d| d.insert_temp(widest_id, content_w));
-    }
     // The chrome round a body shown whole (not scrolled by the dialog): what the window takes beyond its body.
+    // Not for Settings: its dialog keeps an explicit size (#7444), so its content does not fill the window and
+    // this measure would read the empty room as chrome; its chrome is read back above as the window less the
+    // room the body actually had.
     let measured_chrome = window_rect.height() - content_h;
-    if content_h > 0.0 && content_h <= body_max && measured_chrome > chrome + 0.5 && measured_chrome < screen.height() / 2.0 {
+    if !settings && content_h > 0.0 && content_h <= body_max && measured_chrome > chrome + 0.5 && measured_chrome < screen.height() / 2.0 {
         ctx.data_mut(|d| d.insert_temp(chrome_id, measured_chrome));
         ctx.request_repaint();
     }
     // Grown once: content that fills whatever width it is given would otherwise widen the dialog every frame.
-    if content_w > max_width + 0.5 && ctx.data(|d| d.get_temp::<f32>(grown_id)).is_none() {
+    // Not Settings: its body is sized to the room its dialog has, so a wide content clips there, not here (#7444).
+    if !settings && content_w > max_width + 0.5 && ctx.data(|d| d.get_temp::<f32>(grown_id)).is_none() {
         ctx.data_mut(|d| d.insert_temp(grown_id, content_w));
         ctx.request_repaint();
     }
-    if !popup_was_open
+    if !own_window
+        && !popup_was_open
         && settled
         && let Some(band) = title_bar
     {
@@ -870,6 +946,67 @@ fn settle_dialog(app: &mut LightcraftApp, ctx: &egui::Context, mut dlg: Dialog, 
         crate::immich::close(app);
     }
     app.ui.dialog = if close { None } else { Some(dlg) };
+}
+
+/// The spec a dialog's OS window opens with: an OS-framed window whose title bar carries the dialog's
+/// title and stands for its title row, so the framework draws no in-dialog title row under it. Every
+/// platform that draws its own window frames gives the same normal title bar; where no window opens,
+/// the spec is unused and the dialog keeps its layer.
+pub(crate) fn native_window_spec() -> craft::ui::runtime::windows::WindowSpec {
+    craft::ui::runtime::windows::WindowSpec::dialog().chrome(craft::host::target::WindowChrome::Native)
+}
+
+/// The spec a modal dialog's own window opens with: palette level, so it stays above the app's main windows while
+/// the app is active and behind other apps' windows once the app is away.
+pub(crate) fn native_modal_window_spec() -> craft::ui::runtime::windows::WindowSpec {
+    native_window_spec().level(craft::ui::runtime::windows::WindowLevel::Palette)
+}
+
+/// Whether a dialog mounted this pass shows in an OS window of its own rather than its fallback layer:
+/// the host opens windows (not headless, where egui embeds viewports, and not web), the running window
+/// is neither full screen nor, on Wayland, maximized, and the per-OS dialog policy allows it. This is the
+/// same rule the framework's mount decision reads, so the in-layer presentation assumptions above (the dim,
+/// the title-bar handle) cannot disagree with it.
+fn opens_own_window(ui: &egui::Ui) -> bool {
+    craft::ui::runtime::windows::WindowHost::of(ui.ctx()).opens_dialog_windows(&craft::ui::runtime::env::Env::of(ui))
+}
+
+/// The room the dialog's body is laid out in: its own window's inner rect once that window has reported it, else
+/// the main window's content rect (the in-layer fallback).
+fn dialog_screen(ctx: &egui::Context, id: egui::Id, own_window: bool) -> egui::Rect {
+    if own_window {
+        let windows = craft::ui::runtime::windows::WindowHost::of(ctx);
+        windows.viewport_of(id).and_then(|viewport| windows.facts(viewport)).map(|facts| facts.inner).unwrap_or_else(|| ctx.content_rect())
+    } else {
+        ctx.content_rect()
+    }
+}
+
+/// The chrome round the dialog. Settings' dialog keeps an explicit size (#7444), so its content does not fill the
+/// window and the chrome round it cannot be measured as the window less the content: it is the window less the room
+/// the body actually had, both read back from the last pass. Every other dialog's chrome is its title bar, padding
+/// and footer as measured last time it was shown (never less than the guess).
+fn measured_chrome(ctx: &egui::Context, id: egui::Id, settings: bool, chrome: f32) -> f32 {
+    if settings {
+        match (ctx.data(|d| d.get_temp::<f32>(id.with("window-height"))), ctx.data(|d| d.get_temp::<egui::Vec2>(id.with("settings-body-room")))) {
+            (Some(window), Some(body)) if window > body.y => window - body.y,
+            _ => chrome,
+        }
+    } else {
+        chrome
+    }
+}
+
+/// The most the dialog's body may take. An own window gives its whole inner room; in the layer, Settings keeps its
+/// top edge and every dialog keeps a screen margin.
+fn body_room(screen: egui::Rect, top: f32, chrome: f32, own_window: bool, settings: bool) -> f32 {
+    if own_window {
+        (screen.height() - chrome).max(DIALOG_MIN_BODY)
+    } else if settings {
+        (screen.height() - top - DIALOG_SCREEN_MARGIN - chrome).max(DIALOG_MIN_BODY)
+    } else {
+        (screen.height() - 2.0 * DIALOG_SCREEN_MARGIN - chrome).max(DIALOG_MIN_BODY)
+    }
 }
 
 /// The band of the top bar that doubles as the window's title bar, as drawn last frame: `None`
@@ -2586,7 +2723,7 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
     if blocked || crate::panels::library_problem::blocks_dialog_input(app) {
         return;
     }
-    use craft::ui::contract::Bind;
+    use craft::ui::contract::{Bind, Props as _};
     use craft::ui::patterns::form_dialogs::{AboutDialog, AboutInfo, AboutLink};
     // The channel's name and version line (Nightly: `0.21.0 (nightly-v1)`), and on Nightly the exact source
     // commit, so a report can name the build (plain text, as the catalogs carry no translated sentence for it).
@@ -2606,7 +2743,10 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
             crate::theme::font_credits(app.chinese_font.is_some())
         ));
     // The app owns the open state. An unbound dialog remembers that OK closed it and opens only a backdrop next time.
-    let dialog = AboutDialog::new(&info, credits::framework_credits()).opened(Bind::given(true));
+    let dialog = AboutDialog::new(&info, credits::framework_credits())
+        .opened(Bind::given(true))
+        // About is modeless in an OS window of its own where the host and policy open one; the layer is the fallback.
+        .shaped(|dialog| dialog.id(dialog_id(&Dialog::About)).modeless().viewport_with(native_window_spec()));
     let (out, record) = craft::ui::runtime::inspect::record(root, egui::Id::unique("about-app-contract"), |ui| {
         craft::ui::runtime::overlay::stack_place(ui, STACK_DIALOG, egui::Id::unique("lightcraft.dialog"), dialog_id(&Dialog::About), |ui| {
             dialog.show(ui)
@@ -2614,7 +2754,11 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
     });
     // The framework dialog's window and its OK under the names every dialog has, with their real responses.
     if !root.is_sizing_pass() && !craft::ui::runtime::measure::active(root.ctx()) {
-        crate::widgets::register_response("dialog:window", out.response.rect, &out.response);
+        // Register in the window About mounted in, when it mounted one; headless and layer-fallback hosts resolve
+        // none and keep the caller's registry, byte-identical to register_response.
+        let about_viewport =
+            craft::ui::runtime::windows::WindowHost::of(root.ctx()).viewport_of(dialog_id(&Dialog::About)).unwrap_or(root.ctx().viewport_id());
+        crate::widgets::register_response_in(about_viewport, "dialog:window", out.response.rect, &out.response);
         let ok = [crate::i18n::tr("OK"), crate::i18n::tr("Close")];
         if let Some(element) = record.iter().flat_map(|record| record.elements.iter()).find(|element| {
             element.component == "Button"
@@ -2622,7 +2766,7 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
                 && element.facts.as_ref().and_then(|facts| facts.name.as_deref()).is_some_and(|name| ok.contains(&name))
         }) && let Some(response) = root.ctx().read_response(element.id)
         {
-            crate::widgets::register_response("button:dialogOk", element.rect, &response);
+            crate::widgets::register_response_in(about_viewport, "button:dialogOk", element.rect, &response);
         }
     }
     if let Some(url) = out.link {
