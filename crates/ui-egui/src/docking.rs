@@ -1624,9 +1624,17 @@ fn specs() -> Arc<Tracked<Specs>> {
 }
 
 /// How LightCraft's dock behaves: a panel dropped at an empty window edge makes a dock, the photo
-/// takes no tabs, and floating panels open in their own OS windows where the platform allows it.
+/// takes no tabs, floating panels open in their own OS windows where the platform allows it, and
+/// docked groups show a titled header with its close button instead of a tab strip, as the native
+/// utility windows do.
 fn dock_config() -> DockConfig {
-    DockConfig::default().side_edge_zones(false).new_dock_zones(true).close_others_item(true)
+    DockConfig::default()
+        .side_edge_zones(false)
+        .new_dock_zones(true)
+        .close_others_item(true)
+        .titled_headers(true)
+        .titled_single_panel_only(true)
+        .tab_close_buttons(true)
 }
 
 /// The panel bodies, and the photo view's place: the photo is drawn after the dock, so tool and
