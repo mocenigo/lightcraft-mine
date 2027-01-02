@@ -1635,6 +1635,7 @@ fn dock_config() -> DockConfig {
         .titled_headers(true)
         .titled_single_panel_only(true)
         .tab_close_buttons(true)
+        .native_headers(true)
 }
 
 /// The panel bodies, and the photo view's place: the photo is drawn after the dock, so tool and
