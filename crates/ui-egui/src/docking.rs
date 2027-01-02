@@ -7,8 +7,7 @@ use craft::behavior::dock::{
     Permissions, SplitSize, Target,
 };
 use craft::behavior::{Axis, CancelReason};
-use craft::host::target::WindowKind;
-use craft::ui::contract::{Bind, BodyCx, DropMark, DropOperation, DropTarget, DropZone, PlainData, SizeLimits, Tracked};
+use craft::ui::contract::{Bind, BodyCx, DropMark, DropOperation, DropTarget, DropZone, Pad, PlainData, SizeLimits, Tracked};
 use craft::ui::docking::{
     DockConfig, DockDrag, DockPanels, DockSizes, DockTargets, DragUnit, FloatSpace, GroupAt, IconicSizes, PanelSpec, PanelSpecs, Placing,
     WindowColumn, float_drop, placed_rect, resolve_drop,
@@ -1426,13 +1425,13 @@ impl PanelSpecs<Panel> for Specs {
     fn spec(&self, panel: &Panel) -> PanelSpec {
         let spec = PanelSpec::new(crate::i18n::tr(panel.label()).to_string()).limits(panel_limits(*panel));
         // LightCraft's panels frame and pad their own content, as they did before the dock: the dock shows their
-        // bodies edge to edge, without its panel padding (only a document's group does that; LightCraft has no OS
-        // windows for the kind to change). A framework gap: no body-padding option of its own.
+        // bodies edge to edge, without its panel padding, and their floating windows are palette-level tool
+        // windows rather than document windows.
         match panel {
             Panel::Canvas => spec.canvas(),
             // Tools lays out its own body. A dock measurement pass would rebuild its memoized sliders.
-            Panel::Tools => spec.window_kind(WindowKind::Document).host_body(),
-            _ => spec.window_kind(WindowKind::Document),
+            Panel::Tools => spec.host_body(),
+            _ => spec.body_pad(Pad::None),
         }
     }
 
@@ -1625,9 +1624,9 @@ fn specs() -> Arc<Tracked<Specs>> {
 }
 
 /// How LightCraft's dock behaves: a panel dropped at an empty window edge makes a dock, the photo
-/// takes no tabs, and floating panels stay in the app window (they had no OS windows before).
+/// takes no tabs, and floating panels open in their own OS windows where the platform allows it.
 fn dock_config() -> DockConfig {
-    DockConfig::default().side_edge_zones(false).new_dock_zones(true).close_others_item(true).native_windows(false)
+    DockConfig::default().side_edge_zones(false).new_dock_zones(true).close_others_item(true)
 }
 
 /// The panel bodies, and the photo view's place: the photo is drawn after the dock, so tool and
