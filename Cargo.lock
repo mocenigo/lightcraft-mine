@@ -3424,7 +3424,7 @@ dependencies = [
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 dependencies = [
  "bytemuck",
  "emath",
@@ -3458,7 +3458,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -3494,7 +3494,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 dependencies = [
  "accesskit",
  "ahash",
@@ -3513,7 +3513,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -3533,7 +3533,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -3558,7 +3558,7 @@ dependencies = [
 [[package]]
 name = "egui_extras"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 dependencies = [
  "ahash",
  "egui",
@@ -3571,7 +3571,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 dependencies = [
  "bytemuck",
  "egui",
@@ -3584,7 +3584,7 @@ dependencies = [
 [[package]]
 name = "egui_kittest"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 dependencies = [
  "dify",
  "eframe",
@@ -3632,7 +3632,7 @@ dependencies = [
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 dependencies = [
  "bytemuck",
 ]
@@ -3725,7 +3725,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -3752,7 +3752,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 dependencies = [
  "brotli",
  "brotli-decompressor 6.4.2",
@@ -11872,14 +11872,14 @@ dependencies = [
 [[patch.unused]]
 name = "egui_demo_lib"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 
 [[patch.unused]]
 name = "egui_inspection"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
 
 [[patch.unused]]
 name = "egui_system_font_provider"
 version = "0.37.0"
-source = "git+https://github.com/mocenigo/egui-mine.git?rev=ceb3d9ce93fa4f138060d028be72009b20b95e5d#ceb3d9ce93fa4f138060d028be72009b20b95e5d"
+source = "git+https://github.com/mocenigo/egui-mine.git?rev=df21024171ab0cb4301899365dfa1a1527369514#df21024171ab0cb4301899365dfa1a1527369514"
